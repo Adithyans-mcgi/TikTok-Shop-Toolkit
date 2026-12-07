@@ -4,40 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TikTok Shop Toolkit</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f4f6f8; color:#1f2933; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#0b0101; color:#1f2933; }
   .hidden { display:none !important; }
 
   /* ---------- top navigation ---------- */
-  nav { background:#0f4761; display:flex; align-items:center; gap:6px; padding:0 20px; position:sticky; top:0; z-index:10; flex-wrap:wrap; }
-  nav .brand { color:#fff; font-weight:700; font-size:17px; margin-right:18px; padding:14px 0; }
-  nav a { color:#cfe3ee; text-decoration:none; padding:15px 16px; font-size:14px; font-weight:600; border-bottom:3px solid transparent; cursor:pointer; }
-  nav a:hover { color:#fff; }
-  nav a.active { color:#fff; border-bottom-color:#ff4b4b; }
+  nav { background:#f8f8f8; display:flex; align-items:center; gap:6px; padding:0 20px; position:sticky; top:0; z-index:10; flex-wrap:wrap; }
+  nav .brand { color:#191818; font-weight:700; font-size:17px; margin-right:18px; padding:14px 0; }
+  nav a { color:#000000; text-decoration:none; padding:15px 16px; font-size:14px; font-weight:600; border-bottom:3px solid transparent; cursor:pointer; }
+  nav a:hover { color:#000000; }
+  nav a.active { color:#000000; border-bottom-color:#eeeaea; }
   .page { padding:24px; }
 
   /* ---------- Flash Sale page ---------- */
-  #page-flash .card { max-width:820px; margin:auto; background:#fff; border-radius:10px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  #page-flash .card { max-width:820px; margin:auto; background:#fafbfa; border-radius:10px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
   #page-flash h1 { margin:0 0 4px; font-size:22px; }
-  #page-flash .sub { color:#6b7280; margin:0 0 20px; font-size:14px; }
+  #page-flash .sub { color:#050505; margin:0 0 20px; font-size:14px; }
   #page-flash .row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
   #page-flash label { display:flex; flex-direction:column; font-size:13px; font-weight:600; gap:4px; flex:1; min-width:150px; }
-  #page-flash select { padding:8px; border:1px solid #cbd2d9; border-radius:6px; font-size:14px; flex:1; }
+  #page-flash select { padding:8px; border:1px solid #f2f2f2; border-radius:6px; font-size:14px; flex:1; }
   #page-flash input { padding:8px; border:1px solid #cbd2d9; border-radius:6px; font-size:14px; }
   #page-flash details { margin:8px 0 16px; }
   #page-flash summary { cursor:pointer; font-size:14px; font-weight:600; margin-bottom:10px; }
-  #page-flash button { background:#0f4761; color:#fff; border:0; padding:10px 20px; border-radius:6px; font-size:15px; cursor:pointer; }
+  #page-flash button { background:#1c2224; color:#fff; border:0; padding:10px 20px; border-radius:6px; font-size:15px; cursor:pointer; }
   #page-flash button:hover { background:#0b3549; }
   #page-flash h2 { font-size:18px; color:#0f4761; margin:22px 0 8px; }
   #page-flash table { border-collapse:collapse; width:100%; font-family:"Times New Roman",serif; font-size:15px; }
   #page-flash th, #page-flash td { text-align:left; padding:4px 8px; border-bottom:1px solid #eee; }
 
   /* ---------- ID Mapper page ---------- */
-  #page-mapper { --bg:#f6f7fb; --card:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#ff4b4b; --ok:#16a34a; --bad:#dc2626; padding:0; }
+  #page-mapper { --bg:#f8f8f8; --card:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#ff4b4b; --ok:#16a34a; --bad:#dc2626; padding:0; }
   #page-mapper .layout { display:flex; min-height:calc(100vh - 52px); background:var(--bg); }
-  #page-mapper aside { width:320px; background:#fff; border-right:1px solid var(--line); padding:22px; flex-shrink:0; }
+  #page-mapper aside { width:320px; background:#e8e6bc; border-right:1px solid var(--line); padding:22px; flex-shrink:0; }
   #page-mapper main { flex:1; padding:28px 34px; overflow:auto; min-width:0; }
   #page-mapper h1 { font-size:24px; margin:0 0 4px; }
   #page-mapper h2 { font-size:16px; margin:26px 0 10px; }
@@ -74,23 +77,77 @@
   /* ---------- Tutorials page ---------- */
   #page-help { max-width:900px; margin:auto; }
   #page-help h1 { font-size:24px; margin:0 0 4px; }
-  #page-help .sub { color:#6b7280; font-size:14px; margin:0 0 18px; }
+  #page-help .sub { color:#e0e2e5; font-size:14px; margin:0 0 18px; }
   #page-help .sec { background:#fff; border-radius:10px; padding:22px 26px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
-  #page-help h2 { font-size:19px; color:#0f4761; margin:0 0 12px; }
+  #page-help h2 { font-size:19px; color:#fefafa; margin:0 0 12px; }
   #page-help h3 { font-size:15px; margin:18px 0 6px; }
   #page-help ol, #page-help ul { padding-left:22px; line-height:1.7; font-size:14.5px; margin:6px 0; }
   #page-help .jump { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
   #page-help .jump a { background:#fff; border:1px solid #cbd2d9; border-radius:20px; padding:6px 14px; font-size:13px; text-decoration:none; color:#0f4761; font-weight:600; }
   #page-help table { border-collapse:collapse; margin:10px 0; min-width:340px; }
   #page-help th { background:#d5e8f0; text-align:left; }
-  #page-help th, #page-help td { border:1px solid #1f2933; padding:8px 12px; font-size:14.5px; }
+  #page-help th, #page-help td { border:1px solid #f4f5f7; padding:8px 12px; font-size:14.5px; }
   #page-help .note { background:#fff7ed; border-left:4px solid #f59e0b; padding:10px 14px; font-size:14px; margin:12px 0; border-radius:4px; }
   #page-help .warn { color:#9b0000; font-style:italic; font-size:14px; margin:10px 0; }
   #page-help .times { columns:2; font-family:Consolas,monospace; font-size:14px; line-height:1.8; }
   #page-help .calc { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; }
   #page-help .calc input { padding:7px; border:1px solid #cbd2d9; border-radius:6px; width:120px; }
   #page-help .calc b { color:#16a34a; font-size:18px; }
-  #page-help .tool-link { color:#0f4761; font-weight:600; cursor:pointer; text-decoration:underline; }
+  #page-help .tool-link { color:#dce0e2; font-weight:600; cursor:pointer; text-decoration:underline; }
+
+  /* ---------- Screenshot Price Filler page ---------- */
+  #page-shots .card { max-width:1000px; margin:auto; background:#fff; border-radius:10px; padding:24px 28px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  #page-shots h1 { margin:0 0 4px; font-size:22px; }
+  #page-shots .sub { color:#6b7280; margin:0 0 18px; font-size:14px; line-height:1.5; }
+  #page-shots .step { border:1px solid #e5e7eb; border-radius:10px; padding:14px 18px; margin-bottom:16px; background:#fafbfc; }
+  #page-shots .step h3 { margin:0 0 8px; font-size:16px; color:#0f4761; }
+  #page-shots .step small { color:#6b7280; display:block; margin-bottom:8px; font-size:13px; line-height:1.5; }
+  #page-shots button { background:#fcff98; color:#fff; border:0; padding:9px 18px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; margin-right:8px; }
+  #page-shots button:hover { background:#e1cf86; }
+  #page-shots button:disabled { background:#d1d5db; cursor:not-allowed; }
+  #page-shots button.green { background:#16a34a; }
+  #page-shots button.green:disabled { background:#d1d5db; }
+  #page-shots button.light { background:#e2e8f0; color:#1f2933; }
+  #page-shots .flist { font-size:12px; color:#16a34a; margin:6px 0; word-break:break-all; }
+  #page-shots .prog { font-size:13px; color:#475569; margin-left:6px; }
+  #page-shots .row { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0; }
+  #page-shots .row label { display:flex; flex-direction:column; font-size:12px; font-weight:600; gap:4px; min-width:190px; flex:1; }
+  #page-shots select, #page-shots input[type=number], #page-shots input[type=text], #page-shots textarea { padding:7px; border:1px solid #cbd2d9; border-radius:6px; font-size:13px; }
+  #page-shots textarea { width:100%; height:70px; font-family:Consolas,monospace; margin-top:6px; }
+  #page-shots .tablewrap { border:1px solid #e5e7eb; border-radius:8px; max-height:380px; overflow:auto; background:#fff; margin-top:10px; }
+  #page-shots table { border-collapse:collapse; width:100%; font-size:13px; }
+  #page-shots th, #page-shots td { padding:5px 8px; border:1px solid #e2e8f0; white-space:nowrap; text-align:left; }
+  #page-shots th { background:#f1f5f9; position:sticky; top:0; }
+  #page-shots td input { width:100%; min-width:150px; }
+  #page-shots td input.bad { border-color:#f59e0b; background:#fffbeb; }
+  #page-shots .msg { padding:10px 14px; border-radius:8px; font-size:13px; margin:10px 0; }
+  #page-shots .msg.warn { background:#fff7ed; border:1px solid #fed7aa; }
+  #page-shots .msg.err { background:#fef2f2; border:1px solid #fecaca; }
+  #page-shots .metrics { display:flex; gap:12px; flex-wrap:wrap; margin:14px 0; }
+  #page-shots .metric { border:1px solid #e5e7eb; border-radius:10px; padding:10px 18px; min-width:130px; background:#fff; }
+  #page-shots .metric b { display:block; font-size:24px; }
+  #page-shots .metric span { color:#6b7280; font-size:12px; }
+  #page-shots tr.ok td.st { color:#16a34a; font-weight:600; }
+  #page-shots tr.fuzzy td.st { color:#d97706; font-weight:600; }
+  #page-shots tr.skip td.st { color:#2563eb; font-weight:600; }
+  #page-shots tr.miss td.st { color:#dc2626; font-weight:600; }
+  #page-shots .opt { display:flex; gap:8px; align-items:flex-start; font-size:13px; margin:6px 0; }
+  #page-shots tr.bad td.st { color:#dc2626; font-weight:600; white-space:normal; min-width:260px; }
+  #page-shots tr.bad { background:#fef2f2; }
+  #page-shots tr.fuzzy { background:#fffbeb; }
+  #page-shots td.x { color:#dc2626; font-weight:700; }
+  #page-shots td.y { color:#16a34a; font-weight:700; }
+  #page-shots details.step summary { font-size:15px; color:#0f4761; }
+  #page-shots table.xlprev { font-size:12px; }
+  #page-shots table.xlprev th.rn { position:static; cursor:pointer; background:#e2e8f0; text-align:center; min-width:34px; }
+  #page-shots table.xlprev th.rn:hover { background:#bfdbfe; }
+  #page-shots table.xlprev tr.hdrrow td, #page-shots table.xlprev tr.hdrrow th.rn { background:#dbeafe; font-weight:700; }
+  #page-shots table.xlprev tr.firstrow td { box-shadow: inset 0 2px 0 #16a34a; }
+  #page-shots table.xlprev td.cid { background:#ede9fe; }
+  #page-shots table.xlprev td.cshop { background:#dcfce7; }
+  #page-shots table.xlprev td.cdeal { background:#fef9c3; }
+  #page-shots table.xlprev td.cflash { background:#fee2e2; }
+  #page-shots .legend span { display:inline-block; padding:1px 8px; border-radius:10px; margin-right:6px; font-size:11px; }
 </style>
 </head>
 <body>
@@ -99,6 +156,7 @@
   <span class="brand">🛍 TikTok Shop Toolkit</span>
   <a data-page="flash">⚡ Flash Sale Generator</a>
   <a data-page="mapper">💎 TikTok ID Mapper</a>
+  <a data-page="shots">📸 Screenshot Price Checker</a>
   <a data-page="help">📘 Tutorials &amp; Reference</a>
 </nav>
 
@@ -107,6 +165,15 @@
 <div class="card">
   <h1>⚡ Flash Sale Schedule Generator</h1>
   <p class="sub">Pick a date and start time, then download the Word file. (<span class="tool-link" data-goto="help-flash">Need the steps?</span>)</p>
+
+  <div class="row">
+    <label>Sale name (the words between the date and the number)
+      <input type="text" id="saleName" value="Flash Sale" placeholder="e.g. Flash Sale, Buy for Sale, Hot Deal">
+    </label>
+  </div>
+  <div class="row" style="margin-top:-6px">
+    <span style="font-size:12px;color:#475569">Name preview: <b id="namePreview"></b></span>
+  </div>
 
   <div class="row">
     <label>Sale date <input type="date" id="date"></label>
@@ -143,12 +210,12 @@
 <div class="layout">
 <aside>
   <h1>💎 TikTok ID Mapper</h1>
-  <div class="sub">Upload both Excel or CSV files and get one final .xlsx.</div>
+  <div class="sub">Upload Excel (.xlsx, .xls) or CSV files and get one final .xlsx.</div>
 
   <div class="drop">
     <label>1. Playbook sheet</label>
-    <small><b>YOUR Spreadsheet</b> – the list of products that need a TikTok ID. Accepts <b>.xlsx</b> or <b>.csv</b></small>
-    <input type="file" id="f1" accept=".xlsx, .csv">
+    <small><b>YOUR Spreadsheet</b> – the list of products that need a TikTok ID. Accepts <b>.xlsx</b>, <b>.xls</b> or <b>.csv</b></small>
+    <input type="file" id="f1" accept=".xlsx, .xls, .csv">
     <div class="fname" id="n1"></div>
     <div class="pick hidden" id="p1">
       <label style="display:flex;gap:6px;align-items:flex-start;font-weight:600;margin-bottom:8px"><input type="checkbox" id="noHdr1" style="width:auto;margin:2px 0 0"><span>My file has <u>no header row</u> (just a list of SKUs)</span></label>
@@ -158,8 +225,8 @@
   </div>
   <div class="drop">
     <label>2. TikTok export sheet</label>
-    <small><b>Spreadsheet downloaded from TikTok</b> – has your SKU next to TikTok’s long Product ID. Accepts <b>.xlsx</b> or <b>.csv</b></small>
-    <input type="file" id="f2" accept=".xlsx, .csv">
+    <small><b>Spreadsheet downloaded from TikTok</b> – has your SKU next to TikTok’s long Product ID. Accepts <b>.xlsx</b>, <b>.xls</b> or <b>.csv</b></small>
+    <input type="file" id="f2" accept=".xlsx, .xls, .csv">
     <div class="fname" id="n2"></div>
     <div class="pick hidden" id="p2">
       Header row number <input type="number" id="hr2" min="1" value="1">
@@ -200,7 +267,7 @@
 
   <button id="go" disabled>Generate final file</button>
   <p class="how"><br>Matching ignores the size part: <b>TT019-18</b> and <b>TT019-20</b> match <b>TT019</b>.
-  Letter variants like <b>TT015A</b> / <b>TT015B</b> match <b>TT015</b>.</p>
+  Letter variants are matched exactly: if TikTok only has <b>TT015A</b>, only <b>TT015A</b> gets the ID and <b>TT015B</b> stays blank. A plain <b>TT015</b> still matches <b>TT015A</b>.</p>
 </aside>
 
 <main>
@@ -219,6 +286,79 @@
     <div class="tablewrap"><table id="t1"></table></div>
   </div>
 </main>
+</div>
+</div>
+
+<!-- ======================= PAGE: SCREENSHOT PRICE CHECKER ======================= -->
+<div class="page hidden" id="page-shots">
+<div class="card">
+  <h1>📸 Screenshot Price Checker</h1>
+  <p class="sub">Upload your TikTok Seller Center screenshots and your Excel sheet. Everything runs automatically: for every <b>ID</b> in the screenshots
+  the tool finds that ID in the Excel and checks <b>TikTok Original price = Shop Price</b>, <b>TikTok Deal price = Deal Price</b>, the <b>discount %</b>, and that <b>Flash Sale Price is blank</b>.</p>
+
+  <div id="sMsgs"></div>
+
+  <div class="step">
+    <h3>1. Upload TikTok screenshots</h3>
+    <small>Select all screenshots at once (e.g. 9 shots for 45 rows). They are read automatically; overlapping rows are de-duplicated.</small>
+    <input type="file" id="sFiles" accept="image/*" multiple>
+    <div class="flist" id="sFileList"></div>
+    <span class="prog" id="sProg"></span>
+  </div>
+
+  <div class="step">
+    <h3>2. Upload your Excel sheet</h3>
+    <small>The sheet with <b>TikTok Product ID</b>, <b>Flash Sale Price</b>, <b>Shop Price</b> and <b>Deal Price</b> columns (.xlsx, .xls or .csv). Columns are detected automatically.</small>
+    <input type="file" id="sXl" accept=".xlsx,.xls,.csv">
+    <div class="flist" id="sXlName"></div>
+    <div id="sCols" class="hidden">
+      <div class="row">
+        <label>Header row <input type="number" id="sHdr" min="1" value="1"></label>
+        <label>First data row (blank = row after header) <input type="number" id="sFirst" min="1" placeholder="auto"></label>
+        <label>TikTok Product ID column <select id="sColId"></select></label>
+      </div>
+      <div class="row">
+        <label>Flash Sale Price column <select id="sColFlash"></select></label>
+        <label>Shop Price column <select id="sColShop"></select></label>
+        <label>Deal Price column <select id="sColDeal"></select></label>
+      </div>
+      <small style="margin-top:6px">Your sheet is shown below. <b>Click a row number</b> to make it the header row. Selected columns are colour-coded:
+        <span class="legend"><span style="background:#ede9fe">Product ID</span><span style="background:#dcfce7">Shop Price</span><span style="background:#fef9c3">Deal Price</span><span style="background:#fee2e2">Flash Price</span></span></small>
+      <div class="tablewrap" style="max-height:300px"><table id="sPreview" class="xlprev"></table></div>
+    </div>
+  </div>
+
+  <details class="step" id="sSettings">
+    <summary style="cursor:pointer;font-weight:600">Settings</summary>
+    <div class="row">
+      <label>Expected discount % <input type="number" id="sPct" value="10" min="0" max="99" step="0.5"></label>
+      <label>Price tolerance ($) <input type="number" id="sTol" value="0.02" min="0" step="0.01"></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="sFuzzy" checked><span>If an ID isn’t found exactly, accept a unique near-match (1–2 digits different — likely a misread) and flag it.</span></label>
+  </details>
+
+  <details class="step" id="sReadBox">
+    <summary style="cursor:pointer;font-weight:600">Values read from screenshots <span id="sCount" style="font-weight:400;color:#6b7280"></span> — open to correct any misread</summary>
+    <small style="margin-top:8px">Edit a value and the check re-runs automatically. Orange = ID is not 19 digits.</small>
+    <div class="tablewrap"><table id="sItems"></table></div>
+    <div style="margin-top:10px">
+      <button class="light" id="sAdd">➕ Add row</button>
+      <button class="light" id="sClear">🗑 Clear all</button>
+    </div>
+    <textarea id="sPaste" placeholder="Optional: paste lines like  1732814508313120892 39.99 36.00  (ID, original price, deal price)"></textarea>
+    <button class="light" id="sPasteBtn" style="margin-top:6px">Add pasted lines</button>
+  </details>
+
+  <div id="sOut" class="hidden">
+    <div class="metrics" id="sMetrics"></div>
+    <div>
+      <button id="sDlRep" class="green">⬇ Download check report (.xlsx)</button>
+      <button id="sDlMark" class="light">⬇ Download your Excel with mismatches marked red</button>
+    </div>
+    <div id="sBad"></div>
+    <h3 style="margin:18px 0 6px;font-size:16px;color:#0f4761">All checked rows (in Excel row order)</h3>
+    <div class="tablewrap" style="max-height:560px"><table id="sResult"></table></div>
+  </div>
 </div>
 </div>
 
@@ -317,7 +457,7 @@
 <!-- ======================= NAVIGATION ======================= -->
 <script>
 (function(){
-  const pages = ["flash","mapper","help"];
+  const pages = ["flash","mapper","shots","help"];
   function show(target){
     let page = target, anchor = null;
     if (target && target.indexOf("help-") === 0) { page = "help"; anchor = target; }
@@ -376,17 +516,22 @@ function getData(){
   let cur = new Date(y, m-1, d, hh, mm, ss || 0);
   const dateStr = `${pad(m)}/${pad(d)}/${y}`;
   const weekday = cur.toLocaleDateString("en-US", {weekday:"long"});
+  const saleName = ($("saleName").value || "").trim() || "Flash Sale";
   const rows = [];
   for(let i=1;i<=count;i++){
     const end = new Date(cur.getTime() + dur*60000);
-    rows.push([`${dateStr} Flash Sale ${i}/${count}`, fmtTime(cur), fmtTime(end)]);
+    rows.push([`${dateStr} ${saleName} ${i}/${count}`, fmtTime(cur), fmtTime(end)]);
     cur = new Date(end.getTime() + gap*1000);
   }
-  return {rows, title:`${weekday} Flash Sale_${dateStr}`, weekday, fileDate:`${pad(m)}-${pad(d)}-${y}`,
-          heads:["Flash Sale", $("hd2").value, $("hd3").value]};
+  return {rows, saleName, title:`${weekday} ${saleName}_${dateStr}`, weekday, fileDate:`${pad(m)}-${pad(d)}-${y}`,
+          heads:[saleName, $("hd2").value, $("hd3").value]};
 }
 
 function render(){
+  { const nm = ($("saleName").value || "").trim() || "Flash Sale";
+    const dv = $("date").value;
+    const ds = dv ? (() => { const [y,m,d] = dv.split("-"); return `${m}/${d}/${y}`; })() : "MM/DD/YYYY";
+    $("namePreview").textContent = `${ds} ${nm} 1/${$("count").value || 18}`; }
   if(!$("date").value) return;
   const {rows,title,heads} = getData();
   $("ftitle").textContent = title;
@@ -455,14 +600,151 @@ function buildDocx(){
 
 $("fdl").addEventListener("click", () => {
   if(!$("date").value){ alert("Please choose a date."); return; }
-  const {weekday,fileDate} = getData();
+  const {weekday,fileDate,saleName} = getData();
   const a = document.createElement("a");
   a.href = URL.createObjectURL(buildDocx());
-  a.download = `${weekday} Flash Sale_${fileDate}.docx`;
+  a.download = `${weekday} ${saleName.replace(/[\\/:*?"<>|]/g,"")}_${fileDate}.docx`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 });
 })();
+</script>
+
+<!-- ======================= SAFE XLSX PATCHER (keeps images / formatting of the original untouched) ======================= -->
+<script>
+// Edits ONLY the first sheet's XML inside the original .xlsx zip. Pictures, drawings, styles, merged cells etc. are never re-written,
+// so the file stays exactly like the original except for the cells we add.
+//   opt.writes = [{r, c, v, styleCol}]  v: number | string | null(blank) | undefined(leave content alone)
+//   opt.widths = {colIndex: width}      opt.fills = [[row, col], ...]  (light-red highlight)
+window.patchXlsx = async function (buf, opt) {
+  opt = opt || {};
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const zip = await JSZip.loadAsync(buf);
+  const parse = async p => new DOMParser().parseFromString(await zip.file(p).async('string'), 'application/xml');
+  const colNum = s => { let n = 0; for (const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+  const colLet = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const colOf = el => colNum(el.getAttribute('r').replace(/\d+/g, ''));
+
+  const wbDoc = await parse('xl/workbook.xml');
+  const sheetEl = wbDoc.getElementsByTagNameNS(NS, 'sheet')[0];
+  const rid = sheetEl.getAttributeNS(RNS, 'id');
+  const relDoc = await parse('xl/_rels/workbook.xml.rels');
+  let target = null;
+  Array.from(relDoc.getElementsByTagName('Relationship')).forEach(r => { if (r.getAttribute('Id') === rid) target = r.getAttribute('Target'); });
+  if (!target) throw new Error('Could not locate the first sheet inside the file.');
+  const sheetPath = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+
+  const doc = await parse(sheetPath);
+  const root = doc.documentElement;
+  const sd = root.getElementsByTagNameNS(NS, 'sheetData')[0];
+  const rowMap = new Map();
+  Array.from(sd.children).forEach(r => { r.removeAttribute('spans'); rowMap.set(+r.getAttribute('r'), r); });
+  const getRow = n => {
+    let r = rowMap.get(n); if (r) return r;
+    r = doc.createElementNS(NS, 'row'); r.setAttribute('r', n);
+    let before = null;
+    for (const e of Array.from(sd.children)) if (+e.getAttribute('r') > n) { before = e; break; }
+    sd.insertBefore(r, before); rowMap.set(n, r); return r;
+  };
+  const getCell = (rowEl, c, n) => {
+    let before = null;
+    for (const e of Array.from(rowEl.children)) {
+      const ec = colOf(e);
+      if (ec === c) return e;
+      if (ec > c) { before = e; break; }
+    }
+    const cell = doc.createElementNS(NS, 'c'); cell.setAttribute('r', colLet(c) + n);
+    rowEl.insertBefore(cell, before); return cell;
+  };
+  const styleOf = (n, c) => {
+    const r = rowMap.get(n); if (!r) return null;
+    for (const e of Array.from(r.children)) if (colOf(e) === c) return e.getAttribute('s');
+    return null;
+  };
+
+  let maxCol = 0, maxRow = 0;
+  (opt.writes || []).forEach(w => {
+    const sRef = w.styleCol ? styleOf(w.r, w.styleCol) : null;
+    const cell = getCell(getRow(w.r), w.c, w.r);
+    if (sRef != null && !cell.hasAttribute('s')) cell.setAttribute('s', sRef);
+    maxCol = Math.max(maxCol, w.c); maxRow = Math.max(maxRow, w.r);
+    if (w.v === undefined) return;                       // leave existing content alone
+    while (cell.firstChild) cell.removeChild(cell.firstChild);
+    cell.removeAttribute('t');
+    if (typeof w.v === 'number') {
+      const v = doc.createElementNS(NS, 'v'); v.textContent = String(w.v); cell.appendChild(v);
+    } else if (w.v !== null && w.v !== '') {
+      cell.setAttribute('t', 'inlineStr');                // inline text: IDs stay text, no digits lost
+      const is = doc.createElementNS(NS, 'is'), t = doc.createElementNS(NS, 't');
+      t.setAttribute('xml:space', 'preserve'); t.textContent = String(w.v);
+      is.appendChild(t); cell.appendChild(is);
+    }
+  });
+
+  // column widths (split any existing <col> range that covers the column)
+  const wcols = Object.keys(opt.widths || {}).map(Number);
+  if (wcols.length) {
+    let colsEl = root.getElementsByTagNameNS(NS, 'cols')[0];
+    if (!colsEl) { colsEl = doc.createElementNS(NS, 'cols'); root.insertBefore(colsEl, sd); }
+    wcols.forEach(c => {
+      Array.from(colsEl.children).forEach(e => {
+        const mn = +e.getAttribute('min'), mx = +e.getAttribute('max');
+        if (c < mn || c > mx) return;
+        if (c > mn) { const a = e.cloneNode(true); a.setAttribute('max', c - 1); colsEl.insertBefore(a, e); }
+        if (c < mx) { const b = e.cloneNode(true); b.setAttribute('min', c + 1); colsEl.insertBefore(b, e); }
+        colsEl.removeChild(e);
+      });
+      const n = doc.createElementNS(NS, 'col');
+      n.setAttribute('min', c); n.setAttribute('max', c); n.setAttribute('width', opt.widths[c]); n.setAttribute('customWidth', '1');
+      let before = null;
+      for (const e of Array.from(colsEl.children)) if (+e.getAttribute('min') > c) { before = e; break; }
+      colsEl.insertBefore(n, before);
+    });
+  }
+
+  // light-red highlight for chosen cells
+  if ((opt.fills || []).length) {
+    const st = await parse('xl/styles.xml');
+    const fillsEl = st.getElementsByTagNameNS(NS, 'fills')[0];
+    const f = st.createElementNS(NS, 'fill'), pf = st.createElementNS(NS, 'patternFill');
+    pf.setAttribute('patternType', 'solid');
+    const fg = st.createElementNS(NS, 'fgColor'); fg.setAttribute('rgb', 'FFFFC7CE');
+    const bg = st.createElementNS(NS, 'bgColor'); bg.setAttribute('indexed', '64');
+    pf.appendChild(fg); pf.appendChild(bg); f.appendChild(pf); fillsEl.appendChild(f);
+    const fillId = fillsEl.children.length - 1; fillsEl.setAttribute('count', fillsEl.children.length);
+    const xfs = st.getElementsByTagNameNS(NS, 'cellXfs')[0];
+    const map = new Map();
+    const xfFor = s => {
+      s = s == null ? '0' : String(s);
+      if (!map.has(s)) {
+        const cl = xfs.children[+s].cloneNode(true);
+        cl.setAttribute('fillId', fillId); cl.setAttribute('applyFill', '1');
+        xfs.appendChild(cl); map.set(s, xfs.children.length - 1);
+      }
+      return map.get(s);
+    };
+    opt.fills.forEach(([r, c]) => {
+      const cell = getCell(getRow(r), c, r);
+      cell.setAttribute('s', xfFor(cell.getAttribute('s')));
+    });
+    xfs.setAttribute('count', xfs.children.length);
+    zip.file('xl/styles.xml', new XMLSerializer().serializeToString(st));
+  }
+
+  // dimension
+  const dim = root.getElementsByTagNameNS(NS, 'dimension')[0];
+  if (dim && maxCol) {
+    const m = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(dim.getAttribute('ref') || '');
+    if (m) {
+      const c2 = Math.max(colNum(m[3] || m[1]), maxCol), r2 = Math.max(+(m[4] || m[2]), maxRow);
+      dim.setAttribute('ref', `${m[1]}${m[2]}:${colLet(c2)}${r2}`);
+    }
+  }
+
+  zip.file(sheetPath, new XMLSerializer().serializeToString(doc));
+  return await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+};
 </script>
 
 <!-- ======================= ID MAPPER LOGIC ======================= -->
@@ -515,18 +797,22 @@ const baseSku = s => $('stripSize').checked
   ? String(s).toUpperCase().trim().split('-')[0].trim()
   : String(s).toUpperCase().trim();
 function resolve(map, key) {
-  key = String(key).toUpperCase().trim();
-  return map.get(key) ?? map.get(stripLetter(key));
+  // A lettered variant (PW734A / PW734B) only gets the ID if TikTok has that exact variant.
+  // A plain SKU (PW734) still matches via the letter-stripped entry added to the map.
+  key = baseSku(key);
+  return map.get(key);
 }
 function msg(kind, html) {
   const d = document.createElement('div'); d.className = 'msg ' + kind; d.innerHTML = html; $('msgs').appendChild(d);
 }
 
-// Custom parser to load both .xlsx and .csv files into ExcelJS Workbook
+// Custom parser to load .xlsx, .xls (via SheetJS conversion), and .csv files into ExcelJS Workbook
 async function load(file) {
   const wb = new ExcelJS.Workbook();
   const buffer = await file.arrayBuffer();
-  if (file.name.toLowerCase().endsWith('.csv')) {
+  const fname = file.name.toLowerCase();
+
+  if (fname.endsWith('.csv')) {
     const text = new TextDecoder().decode(buffer);
     const ws = wb.addWorksheet('Sheet1');
     const lines = text.split(/\r\n|\n/);
@@ -549,6 +835,14 @@ async function load(file) {
       rowData.push(current.trim());
       ws.addRow(rowData);
     });
+  } else if (fname.endsWith('.xls')) {
+    // Parse legacy binary XLS format using SheetJS (xlsx.full.min.js) and feed XLSX buffer to ExcelJS
+    if (typeof XLSX === 'undefined') {
+      throw new Error("SheetJS library is required to parse .xls files.");
+    }
+    const xlsWb = XLSX.read(buffer, { type: 'array' });
+    const xlsxBuffer = XLSX.write(xlsWb, { bookType: 'xlsx', type: 'array' });
+    await wb.xlsx.load(xlsxBuffer);
   } else {
     await wb.xlsx.load(buffer);
   }
@@ -625,8 +919,8 @@ function renderPreview(n) {
 async function onPick(n, file) {
   $('msgs').innerHTML = '';
   $('n' + n).textContent = '';
-  if (file && !/\.(xlsx|csv)$/i.test(file.name)) {
-    msg('err', `❌ <b>${esc(file.name)}</b> is not a valid spreadsheet file. Please upload an <b>.xlsx</b> or <b>.csv</b> file.`);
+  if (file && !/\.(xlsx|xls|csv)$/i.test(file.name)) {
+    msg('err', `❌ <b>${esc(file.name)}</b> is not a valid spreadsheet file. Please upload an <b>.xlsx</b>, <b>.xls</b>, or <b>.csv</b> file.`);
     if (n === 1) { file1 = null; wb1c = null; file1BaseCache = null; $('f1').value = ''; } else { file2 = null; wb2c = null; $('f2').value = ''; }
     $('p' + n).classList.add('hidden'); renderPreview(n); check();
     return;
@@ -712,7 +1006,8 @@ async function run() {
       }
     }
 
-    const hSell = noHdr ? null : findHeader(ws1, 'Sell Price'), hDeal = noHdr ? null : findHeader(ws1, 'Group Deal');
+    const hSell = noHdr ? null : findHeader(ws1, 'Sell Price');
+    const hDeal = noHdr ? null : findHeader(ws1, 'Group Deal');
     const originalLast = noHdr ? ws1.columnCount : lastFilledCol(ws1.getRow(hdr));
     
     let tCol, emptyCol;
@@ -739,13 +1034,36 @@ async function run() {
     const widths = [];
     const colTypes = [];
     
+    // Check existing columns to prevent duplicating or overriding Flash Price / Shop Price / Deal Price / Remarks
+    const existingShop = noHdr ? null : findHeader(ws1, 'Shop Price');
+    const existingDeal = noHdr ? null : (findHeader(ws1, 'Deal Price') || findHeader(ws1, 'Flash Price'));
+    const existingRemark = noHdr ? null : findHeader(ws1, 'Remarks');
+
+    let colShopIdx = existingShop ? existingShop.col : null;
+    let colDealIdx = existingDeal ? existingDeal.col : null;
+    let colRemarkIdx = existingRemark ? existingRemark.col : null;
+
     if (!noHdr) {
-      if ($('incShopPrice').checked) { newCols.push('Shop Price'); widths.push(16); colTypes.push('shop'); }
-      if ($('incDealPrice').checked) { newCols.push('Deal Price'); widths.push(16); colTypes.push('deal'); }
-      if ($('incRemarks').checked) { newCols.push('Remarks'); widths.push(32); colTypes.push('remark'); }
+      if ($('incShopPrice').checked && !colShopIdx) { 
+        newCols.push('Shop Price'); widths.push(16); colTypes.push('shop'); 
+      }
+      if ($('incDealPrice').checked && !colDealIdx) { 
+        newCols.push('Deal Price'); widths.push(16); colTypes.push('deal'); 
+      }
+      if ($('incRemarks').checked && !colRemarkIdx) { 
+        newCols.push('Remarks'); widths.push(32); colTypes.push('remark'); 
+      }
     }
     
-    const finalLast = lastBeforeNew + newCols.length;
+    // Map new appended column indices if not existing
+    let nextAppendedCol = lastBeforeNew + 1;
+    if (!noHdr) {
+      if ($('incShopPrice').checked && !colShopIdx) colShopIdx = nextAppendedCol++;
+      if ($('incDealPrice').checked && !colDealIdx) colDealIdx = nextAppendedCol++;
+      if ($('incRemarks').checked && !colRemarkIdx) colRemarkIdx = nextAppendedCol++;
+    }
+
+    const finalLast = Math.max(lastBeforeNew + newCols.length, colShopIdx || 0, colDealIdx || 0, colRemarkIdx || 0);
     const prefill = $('prefill').checked && !noHdr;
     const mode = document.querySelector('input[name="mapMode"]:checked')?.value || 'id';
 
@@ -837,23 +1155,37 @@ async function run() {
       let sv = null, dv = null;
 
       if (!noHdr) {
-        colTypes.forEach((type, i) => {
-          const c = row.getCell(lastBeforeNew + 1 + i);
-          if (type === 'shop' || type === 'deal') {
-            c.numFmt = '#,##0.00';
-            c.alignment = { horizontal: 'right', vertical: 'bottom' };
-            c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formula1: 0, allowBlank: true,
-              showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
-            
-            if (prefill) {
-              if (type === 'shop' && hSell) { sv = num(row.getCell(hSell.col + (customColTarget > 0 && hSell.col >= tCol ? 2 : 0))); if (sv != null) c.value = sv; }
-              if (type === 'deal' && hDeal) { dv = num(row.getCell(hDeal.col + (customColTarget > 0 && hDeal.col >= tCol ? 2 : 0))); if (dv != null) c.value = dv; }
-            }
-          } else if (type === 'remark') {
-            c.alignment = { vertical: 'bottom', wrapText: true };
-            c.numFmt = '@';
+        // Handle Shop Price column logic
+        if ($('incShopPrice').checked && colShopIdx) {
+          const c = row.getCell(colShopIdx + (customColTarget > 0 && colShopIdx >= tCol ? 2 : 0));
+          c.numFmt = '#,##0.00';
+          c.alignment = { horizontal: 'right', vertical: 'bottom' };
+          c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formula1: 0, allowBlank: true, showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
+          if (prefill && hSell) {
+            sv = num(row.getCell(hSell.col + (customColTarget > 0 && hSell.col >= tCol ? 2 : 0)));
+            if (sv != null) c.value = sv;
           }
-        });
+        }
+
+        // Handle Deal Price / Flash Price column logic
+        if ($('incDealPrice').checked && colDealIdx) {
+          const c = row.getCell(colDealIdx + (customColTarget > 0 && colDealIdx >= tCol ? 2 : 0));
+          c.numFmt = '#,##0.00';
+          c.alignment = { horizontal: 'right', vertical: 'bottom' };
+          c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formula1: 0, allowBlank: true, showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
+          if (prefill && hDeal) {
+            dv = num(row.getCell(hDeal.col + (customColTarget > 0 && hDeal.col >= tCol ? 2 : 0)));
+            if (dv != null) c.value = dv;
+          }
+        }
+
+        // Handle Remarks column logic
+        if ($('incRemarks').checked && colRemarkIdx) {
+          const c = row.getCell(colRemarkIdx + (customColTarget > 0 && colRemarkIdx >= tCol ? 2 : 0));
+          c.alignment = { vertical: 'bottom', wrapText: true };
+          c.numFmt = '@';
+        }
+
         if (prefill && (sv != null || dv != null)) prefilled++;
       }
 
@@ -861,7 +1193,7 @@ async function run() {
     }
 
     outBuf = await wb1.xlsx.writeBuffer();
-    outName = file1.name.replace(/\.(xlsx|csv)$/i, '') + '_final.xlsx';
+    outName = file1.name.replace(/\.(xlsx|xls|csv)$/i, '') + '_final.xlsx';
 
     const unmatched = preview.filter(r => !r.id);
     $('metrics').innerHTML = `
@@ -922,5 +1254,762 @@ $('mdl').onclick = () => {
 };
 })();
 </script>
+<!-- ======================= SCREENSHOT PRICE CHECKER LOGIC ======================= -->
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+function txt(c) {
+  if (!c || c.value == null) return '';
+  try { return String(c.text ?? '').trim(); } catch (e) { return String(c.value).trim(); }
+}
+const digits = s => String(s ?? '').replace(/\D/g, '');
+const toNum = s => { const n = parseFloat(String(s ?? '').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; };
+const money = v => v == null ? '—' : '$' + Number(v).toFixed(2);
+
+let shotFiles = [];
+let items = [];          // {id, price, deal, pct, src}
+let xlFile = null, wbPreview = null, results = [], ocrBusy = false, colsUsed = null;
+
+function msg(kind, html) {
+  const d = document.createElement('div'); d.className = 'msg ' + kind; d.innerHTML = html; $('sMsgs').appendChild(d);
+}
+let timer = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(runCheck, 250); }
+
+/* ---------- screenshots + automatic OCR ---------- */
+async function toCanvas(file, scale) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+function collectWords(data) {
+  if (data.words && data.words.length) return data.words;
+  const out = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(w => out.push(w)))));
+  return out;
+}
+const PRICE_RE = /^[^\d\s.,]{0,5}\d{1,3}(?:,\d{3})*\.\d{2}$|^[^\d\s.,]{0,5}\d+\.\d{2}$/;   // tolerant: "$49.99", "S49.99", "Silv$49.99"
+
+// Turn OCR words from one screenshot into rows. For every product row we build several HYPOTHESES for where the
+// "Original price" / "Deal price" / "% off" columns are (from the header, the word "or", or the price tokens themselves).
+// runOcr tries them in order and keeps the first one whose values are consistent (deal < original and deal fits the % off).
+// Row layout facts (TikTok Seller Center): original price text is ~42px above the "ID:" line; the deal box starts ~22px right of the
+// original column's right edge; the word "or" sits ~123px right of the deal box's left edge; the % off box follows.
+function makeBoxes(colO, colD, idY, S) {
+  const py = idY - 42 * S;
+  return {
+    o: { x0: colO - 95 * S, x1: colO + 8 * S, y0: py - 22 * S, y1: py + 22 * S },
+    d: { x0: colD - 12 * S, x1: colD + 135 * S, y0: py - 14 * S, y1: py + 36 * S },
+    p: { x0: colD + 138 * S, x1: colD + 265 * S, y0: py - 14 * S, y1: py + 36 * S },
+    t: { x0: colO - 100 * S, x1: colD + 268 * S, y0: py - 28 * S, y1: py + 44 * S }
+  };
+}
+function parseWords(words, scale, layout) {
+  layout = layout || {};
+  const W = words.map(w => ({
+    t: String(w.text || '').trim(),
+    cx: (w.bbox.x0 + w.bbox.x1) / 2, cy: (w.bbox.y0 + w.bbox.y1) / 2,
+    x0: w.bbox.x0, x1: w.bbox.x1
+  })).filter(w => w.t);
+  const sameLine = (a, b) => Math.abs(a.cy - b.cy) < 10 * scale;
+  const followedBy = (w, re) => W.find(o => re.test(o.t) && sameLine(o, w) && o.x0 > w.x1 - 4 && o.x0 - w.x1 < 40 * scale);
+
+  const ids = [];
+  W.forEach(w => {
+    let t = w.t;
+    if (t.includes(':')) t = t.split(':').pop();
+    const d = digits(t);
+    if (d.length >= 16 && d.length <= 21 && d.length >= t.replace(/\s/g, '').length - 2) ids.push({ id: d, cy: w.cy, cx: w.cx });
+  });
+
+  // column headers (several fallbacks because OCR splits / merges words differently)
+  let oHdr = null, origRightHdr = null, hdrW = null;
+  const oWord = W.find(w => /^original$/i.test(w.t) && followedBy(w, /^price/i));
+  if (oWord) { const pw = followedBy(oWord, /^price/i); oHdr = oWord; origRightHdr = pw.x1; hdrW = pw.x1 - oWord.x0; }
+  else {
+    const merged = W.find(w => /^original\s*price$/i.test(w.t));
+    if (merged) { oHdr = merged; origRightHdr = merged.x1; hdrW = merged.x1 - merged.x0; }
+    else { const lone = W.find(w => /^original$/i.test(w.t)); if (lone) { oHdr = lone; origRightHdr = lone.x1 + 32 * scale; } }
+  }
+  let dHdr = null;
+  const dWord = W.filter(w => /^deal$/i.test(w.t) && followedBy(w, /^price/i))
+    .sort((a, b) => oHdr ? Math.abs(a.cy - oHdr.cy) - Math.abs(b.cy - oHdr.cy) : a.cy - b.cy)[0];
+  if (dWord) dHdr = dWord;
+  else {
+    const mergedD = W.find(w => /^deal\s*price$/i.test(w.t));
+    if (mergedD) dHdr = mergedD;
+    else if (oHdr) dHdr = W.find(w => /^Deal$/.test(w.t) && Math.abs(w.cy - oHdr.cy) < 12 * scale && w.x0 > oHdr.x1) || null;
+  }
+  if (oHdr && origRightHdr != null) {
+    layout.origRight = origRightHdr;
+    if (hdrW) layout.z = Math.min(2.5, Math.max(0.5, hdrW / (71 * scale)));
+  }
+  if (dHdr) layout.dealX0 = dHdr.x0;
+  layout.headerSeen = !!(oHdr || dHdr);
+  const hdrNow = !!(oHdr && origRightHdr != null);
+  const S = scale * (layout.z || 1);
+
+  const numToks = W.filter(w => PRICE_RE.test(w.t.replace(/\s/g, '')));
+  const pctToks = W.filter(w => /^\d{1,2}(?:\.\d+)?%/.test(w.t));
+  const val = t => t.t.replace(/[^0-9.]/g, '');
+
+  const rows = [];
+  ids.sort((a, b) => a.cy - b.cy);
+  ids.forEach(idObj => {
+    const idY = idObj.cy, py = idY - 42 * S;
+    // what the full-screenshot OCR read inside the columns of a given hypothesis
+    const tokensAt = (colO, colD) => {
+      const origTok = numToks.filter(p => p.x1 > colO - 100 * S && p.x1 < colO + 20 * S && Math.abs(p.cy - py) < 26 * S)
+        .sort((a, b) => Math.abs(a.cy - py) - Math.abs(b.cy - py))[0] || null;
+      const dealTok = numToks.filter(p => p !== origTok && p.x0 > colD - 15 * S && p.x1 < colD + 140 * S && Math.abs(p.cy - (py + 10 * S)) < 26 * S)
+        .sort((a, b) => Math.abs(a.cy - (py + 10 * S)) - Math.abs(b.cy - (py + 10 * S)))[0] || null;
+      const pctTok = pctToks.filter(p => p.cx > colD + 130 * S && p.cx < colD + 275 * S && Math.abs(p.cy - (py + 10 * S)) < 26 * S)[0] || null;
+      return {
+        price: origTok ? val(origTok) : '', deal: dealTok ? val(dealTok) : '', pct: pctTok ? pctTok.t.match(/^\d{1,2}(?:\.\d+)?/)[0] : '',
+        raw: { o: origTok ? origTok.t : '', d: dealTok ? dealTok.t : '', p: pctTok ? pctTok.t : '' }
+      };
+    };
+
+    const hyps = [];
+    const add = (name, colO, colD, note) => { if (!hyps.some(h => Math.abs(h.colD - colD) < 6 * S)) hyps.push({ name, colO, colD, note }); };
+    // 1) the column headers
+    let hO = layout.origRight != null ? layout.origRight : null, hD = layout.dealX0 != null ? layout.dealX0 : null;
+    if (hO == null && hD != null) hO = hD - 22 * S;
+    if (hD == null && hO != null) hD = hO + 22 * S;
+    if (hD != null) add('header', hO, hD, hdrNow ? 'Column positions from the “Original price / Deal price” header in this screenshot.' : 'Column positions reused from an earlier screenshot’s header.');
+    // 2) the small word "or" between the deal box and the % off box
+    const orTok = W.find(w => /^or$/i.test(w.t) && Math.abs(w.cy - (idY - 32 * S)) < 20 * S);
+    if (orTok) { const cd = orTok.x0 - 123 * S; add('“or” anchor', cd - 22 * S, cd, 'Column positions measured from the word “or” that sits between the deal box and the % off box.'); }
+    // 3) the left-most price token on the row: it is EITHER the original price OR the deal price
+    const band = numToks.filter(p => Math.abs(p.cy - (idY - 37 * S)) < 30 * S && p.x0 > idObj.cx - 40 * S).sort((a, b) => a.x0 - b.x0);
+    const lt = band[0];
+    if (lt) {
+      const lone = W.find(w => w.t === '$' && Math.abs(w.cy - lt.cy) < 8 * S && lt.x0 - w.x1 < 25 * S && lt.x0 > w.x1 - 4);
+      const dealLeft = lone ? lone.x0 - 12 * S : (/^[^\d]/.test(lt.t) ? lt.x0 - 12 * S : lt.x0 - 19 * S);
+      const asDeal = () => add('left-most price = DEAL', dealLeft - 22 * S, dealLeft, 'Assumed the left-most price on the row (' + lt.t + ') is inside the DEAL price box, so the original price column is the one just left of it.');
+      const asOrig = () => add('left-most price = ORIGINAL', lt.x1, lt.x1 + 22 * S, 'Assumed the left-most price on the row (' + lt.t + ') is the ORIGINAL price, so the deal box is the next column to the right.');
+      if (lone) { asDeal(); asOrig(); } else { asOrig(); asDeal(); }
+    }
+    // Full-width box for THIS product row only: from halfway to the previous ID line down to halfway to the next one.
+    // Used for the screenshot thumbnail so it always shows the right product, whatever column guess was used.
+    const prevId = ids[ids.indexOf(idObj) - 1], nextId = ids[ids.indexOf(idObj) + 1];
+    const top = prevId ? (prevId.cy + idY) / 2 : idY - 90 * S;
+    const bot = nextId ? (nextId.cy + idY) / 2 : idY + 60 * S;
+    rows.push({ id: idObj.id, idY, S, hyps, tokensAt, rowBox: { x0: 0, x1: 1e6, y0: Math.max(0, top), y1: bot } });
+  });
+  return rows;
+}
+
+/* ---- zoomed re-reads of single boxes ---- */
+function extractPrice(text) {
+  const t = String(text || '').replace(/,/g, '').replace(/\s+/g, ' ');
+  const m = t.match(/\d+\.\d{2}/g);
+  if (m) return m[m.length - 1];
+  const d = t.match(/\d{3,6}/g);                 // decimal point lost -> 6999 => 69.99
+  if (d) { const x = d[d.length - 1]; return x.slice(0, -2) + '.' + x.slice(-2); }
+  return '';
+}
+function extractPct(text) {
+  const m = String(text || '').match(/\d{1,2}(?:\.\d)?/);
+  const n = m ? parseFloat(m[0]) : NaN;
+  return (!isNaN(n) && n >= 1 && n <= 95) ? String(n) : '';
+}
+function cropCanvas(canvas, box, Z, pad, bin) {
+  const x0 = Math.max(0, Math.round(box.x0)), y0 = Math.max(0, Math.round(box.y0));
+  const w = Math.min(canvas.width - x0, Math.round(box.x1 - box.x0)), h = Math.min(canvas.height - y0, Math.round(box.y1 - box.y0));
+  if (w < 10 || h < 10) return null;
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * Z) + pad * 2; c.height = Math.round(h * Z) + pad * 2;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, x0, y0, w, h, pad, pad, Math.round(w * Z), Math.round(h * Z));
+  if (bin) {
+    const im = ctx.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const g = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; const v = g < 150 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; }
+    ctx.putImageData(im, 0, 0);
+  }
+  return c;
+}
+async function readCrop(worker2, canvas, box, kind) {
+  if (!box) return [];
+  const attempts = kind === 'pct' ? [[false, '7'], [true, '7']] : [[false, '7'], [true, '7'], [false, '8']];
+  const out = [], raws = [];
+  out.raws = raws;
+  for (const [bin, psm] of attempts) {
+    const c = cropCanvas(canvas, box, 3, 24, bin);
+    if (!c) break;
+    try {
+      await worker2.setParameters({ tessedit_pageseg_mode: psm });
+      const { data } = await worker2.recognize(c);
+      const v = kind === 'pct' ? extractPct(data.text) : extractPrice(data.text);
+      raws.push((bin ? 'high-contrast' : 'normal') + ': “' + (String(data.text || '').trim().replace(/\s+/g, ' ') || 'nothing') + '” → ' + (v || 'no value'));
+      if (v) out.push(v);
+    } catch (e) { console.warn('crop attempt failed', e); }
+  }
+  return out;
+}
+function makeThumb(canvas, box) {
+  try {
+    if (!box) return null;
+    const c = cropCanvas(canvas, box, 0.6, 0, false);
+    return c ? { url: c.toDataURL('image/jpeg', 0.8), w: c.width, h: c.height } : null;
+  } catch (e) { return null; }
+}
+
+const _n = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; };
+// Does the deal price fit "original price minus % off" (TikTok rounds % off, so allow ±1.05 points)?
+function dealFits(orig, deal, pct) {
+  if (orig == null || deal == null || pct == null) return true;
+  const lo = orig * (1 - (pct + 1.05) / 100) - 0.02, hi = orig * (1 - (pct - 1.05) / 100) + 0.02;
+  return deal >= lo && deal <= hi;
+}
+function consistencyWarn(it) {
+  const o = _n(it.price), d = _n(it.deal), p = _n(it.pct);
+  if (o != null && d != null && d >= o - 0.005) return `Original ${o.toFixed(2)} and deal ${d.toFixed(2)} are the same / deal is not below original — one was misread`;
+  if (o == null || d == null || p == null || dealFits(o, d, p)) return '';
+  return `Deal ${d.toFixed(2)} does not fit ${p}% off ${o.toFixed(2)} (≈ ${(o * (1 - p / 100)).toFixed(2)}) — likely misread`;
+}
+
+// Combine token read + zoomed crop reads of ORIGINAL, DEAL and % off into the most consistent trio
+function chooseValues(r, oC, dC, pC) {
+  const nz = (v, f) => { const n = parseFloat(v); return isNaN(n) ? '' : n.toFixed(f); };
+  const tally = (arr, tok, f) => { const m = {}; arr.concat(tok ? [tok] : []).forEach(v => { const k = nz(v, f); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
+  const top = m => Object.keys(m).sort((a, b) => m[b] - m[a])[0] || '';
+  const O = tally(oC, r.price, 2), D = tally(dC, r.deal, 2), P = tally(pC, r.pct, 0);
+  const pct = top(P), p = pct ? parseFloat(pct) : null;
+  const desc = m => Object.keys(m).map(k => k + ' (read ' + m[k] + '×)').join(', ') || 'nothing could be read';
+  const notes = [
+    'Original price candidates: ' + desc(O) + '.',
+    'Deal price candidates: ' + desc(D) + '.',
+    '% off candidates: ' + desc(P) + '.'
+  ];
+  const search = (O2, D2, needFit) => {
+    let best = null, bs = -1;
+    for (const o of Object.keys(O2)) for (const d of Object.keys(D2)) {
+      const on = parseFloat(o), dn = parseFloat(d);
+      if (dn >= on - 0.005) continue;                       // deal must be BELOW original
+      const fit = dealFits(on, dn, p);
+      if (needFit && !fit) continue;
+      const sc = O2[o] + D2[d] + (fit ? 3 : 0);
+      if (sc > bs) { bs = sc; best = { o, d }; }
+    }
+    return best;
+  };
+  let pair = search(O, D, p != null);
+  let how = pair ? (p != null ? `Chose original ${pair.o} and deal ${pair.d}: deal is below original and fits ${p}% off.` : `Chose original ${pair.o} and deal ${pair.d}: deal is below original (no % off was read to double-check).`) : '';
+  if (!pair && p != null) {                                 // repair a dropped / extra leading digit
+    const grow = m => { const g = Object.assign({}, m); Object.keys(m).forEach(c => {
+      for (let k = 1; k <= 9; k++) g[k + c] = g[k + c] || 0.5;
+      if (c.length > 4) g[c.slice(1)] = g[c.slice(1)] || 0.5; }); return g; };
+    pair = search(O, grow(D), true) || search(grow(O), D, true);   // repair only ONE side at a time
+    if (pair) how = `No read fitted ${p}% off, so one number was repaired (dropped / extra leading digit): original ${pair.o}, deal ${pair.d}.`;
+  }
+  if (!pair) { pair = search(O, D, false); if (pair) how = `No pair fitted ${p != null ? p + '% off' : 'the % off'}; took the best pair where deal is below original: ${pair.o} / ${pair.d} — treat with care.`; }
+  if (!pair) how = 'No consistent original/deal pair was found (deal must be below original) — the most common raw reads were used: original ' + (top(O) || 'none') + ', deal ' + (top(D) || 'none') + '. These are probably wrong.';
+  notes.push(how);
+  const fo = pair ? parseFloat(pair.o) : parseFloat(top(O)), fd = pair ? parseFloat(pair.d) : parseFloat(top(D));
+  if (!isNaN(fo) && !isNaN(fd) && fo > 0) notes.push(`The chosen prices imply ${(Math.round((1 - fd / fo) * 1000) / 10)}% off; the screenshot % off read as ${pct || 'nothing'}.`);
+  return { price: pair ? pair.o : top(O), deal: pair ? pair.d : top(D), pct, notes };
+}
+
+async function runOcr() {
+  if (typeof Tesseract === 'undefined') { msg('err', '❌ The text-recognition library could not load. Check your internet connection and reload the page.'); return; }
+  ocrBusy = true;
+  $('sMsgs').innerHTML = '';
+  let worker, worker2;
+  try {
+    $('sProg').textContent = 'Loading text recognition…';
+    worker = await Tesseract.createWorker('eng');
+    worker2 = await Tesseract.createWorker('eng');
+    try { await worker2.setParameters({ tessedit_char_whitelist: '0123456789.$,%', tessedit_pageseg_mode: '7' }); } catch (e) {}
+    try { await worker.setParameters({ tessedit_pageseg_mode: Tesseract.PSM ? Tesseract.PSM.SPARSE_TEXT : '11' }); } catch (e) {}
+    const manual = items.filter(i => i.src === 'manual' || i.src === 'pasted');
+    items = manual.slice();
+    const seen = new Set(items.map(i => digits(i.id)));
+    let added = 0, noPrice = 0, suspicious = 0, noHeader = 0;
+    let layout = {};
+    for (let k = 0; k < shotFiles.length; k++) {
+      $('sProg').textContent = `Reading screenshot ${k + 1} of ${shotFiles.length}…`;
+      const scale = 2;
+      const canvas = await toCanvas(shotFiles[k], scale);
+      if (layout.cw && layout.cw !== canvas.width) layout = {};     // different screenshot size -> do not reuse column positions
+      layout.cw = canvas.width;
+      const { data } = await worker.recognize(canvas);
+      const parsed = parseWords(collectWords(data), scale, layout);
+      if (!layout.headerSeen && layout.origRight == null) noHeader++;
+      for (let q = 0; q < parsed.length; q++) {
+        const r = parsed[q];
+        if (seen.has(r.id)) continue;
+        seen.add(r.id);
+        $('sProg').textContent = `Screenshot ${k + 1}/${shotFiles.length}: double-checking prices ${q + 1}/${parsed.length}…`;
+        // try the column-position hypotheses in order; keep the first one whose values are consistent
+        const hypList = r.hyps.slice();
+        if (layout.good) hypList.unshift({ name: 'learned', colO: layout.good.colO, colD: layout.good.colD, note: 'Column positions learned from an earlier row that read consistently.' });
+        let best = null; const tried = [];
+        for (const h of hypList) {
+          const boxes = makeBoxes(h.colO, h.colD, r.idY, r.S);
+          const tk = r.tokensAt(h.colO, h.colD);
+          let oC = [], dC = [], pC = [];
+          try {
+            oC = await readCrop(worker2, canvas, boxes.o, 'price');
+            dC = await readCrop(worker2, canvas, boxes.d, 'price');
+            pC = await readCrop(worker2, canvas, boxes.p, 'pct');
+          } catch (e) { console.warn('crop read failed', e); }
+          const v = chooseValues({ price: tk.price, deal: tk.deal, pct: tk.pct }, oC, dC, pC);
+          const warn = consistencyWarn({ price: v.price, deal: v.deal, pct: v.pct });
+          const score = (v.price ? 1 : 0) + (v.deal ? 1 : 0) + (v.pct ? 1 : 0) + (warn ? 0 : 4);
+          tried.push({ name: h.name, note: h.note, score, warn, price: v.price, deal: v.deal, pct: v.pct });
+          if (!best || score > best.score) best = { h, boxes, tk, oC, dC, pC, v, score };
+          if (score >= 7) break;
+        }
+        const imgOf = box => { try { if (!box) return ''; const c = cropCanvas(canvas, box, 1, 0, false); return c ? c.toDataURL('image/jpeg', 0.8) : ''; } catch (e) { return ''; } };
+        let it;
+        if (best) {
+          if (best.score >= 6) layout.good = { colO: best.h.colO, colD: best.h.colD };
+          const th = makeThumb(canvas, r.rowBox) || makeThumb(canvas, best.boxes.t);
+          it = { id: r.id, price: best.v.price, deal: best.v.deal, pct: best.v.pct, src: shotFiles[k].name, thumb: th ? th.url : '', tw: th ? th.w : 0, th: th ? th.h : 0,
+            trace: { how: best.h.note, tried, tok: best.tk.raw, raws: { o: best.oC.raws || [], d: best.dC.raws || [], p: best.pC.raws || [] },
+                     imgs: { o: imgOf(best.boxes.o), d: imgOf(best.boxes.d), p: imgOf(best.boxes.p) }, notes: best.v.notes || [] } };
+        } else {
+          it = { id: r.id, price: '', deal: '', pct: '', src: shotFiles[k].name, thumb: '', tw: 0, th: 0,
+            trace: { how: 'No price could be found on this product row, so the columns could not be located. Please type the values from the screenshot.', tried: [], tok: {}, raws: { o: [], d: [], p: [] }, imgs: {}, notes: [] } };
+        }
+        items.push(it);
+        added++; if (!it.price || !it.deal) noPrice++; if (consistencyWarn(it)) suspicious++;
+      }
+      renderItems();
+    }
+    $('sProg').textContent = `✔ Read ${added} product(s) from ${shotFiles.length} screenshot(s).`;
+    if (!added) msg('warn', '⚠ No IDs were detected. Make sure the screenshots show the “ID:…” line clearly, or add rows manually under “Values read from screenshots”.');
+    if (noPrice) { msg('warn', `⚠ ${noPrice} product(s) are missing an original or deal price — open “Values read from screenshots” and fill them in.`); $('sReadBox').open = true; }
+    if (noHeader) msg('warn', `⚠ The “Original price / Deal price” column headers were not found in ${noHeader} screenshot(s). Positions were guessed — check those rows against their screenshot images. Tip: include the table header row in the first screenshot.`);
+    if (suspicious) { msg('warn', `⚠ ${suspicious} product(s) have prices that look misread (original = deal, or deal does not fit % off). They are marked in orange — compare with the screenshot thumbnail and correct.`); $('sReadBox').open = true; }
+  } catch (err) {
+    console.error(err);
+    msg('err', '❌ Could not read screenshots: ' + esc(err.message || err));
+  } finally {
+    try { if (worker) await worker.terminate(); } catch (e) {}
+    try { if (worker2) await worker2.terminate(); } catch (e) {}
+    ocrBusy = false;
+    renderItems(); schedule();
+  }
+}
+$('sFiles').onchange = e => {
+  shotFiles = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type));
+  shotFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  $('sFileList').textContent = shotFiles.length ? '✔ ' + shotFiles.length + ' screenshot(s): ' + shotFiles.map(f => f.name).join(', ') : '';
+  if (shotFiles.length) runOcr(); else { items = items.filter(i => i.src === 'manual' || i.src === 'pasted'); renderItems(); schedule(); }
+};
+
+/* ---------- editable list of values read ---------- */
+function renderItems() {
+  let h = '<tr><th>#</th><th>TikTok Product ID</th><th>Original price</th><th>Deal price</th><th>% off</th><th>Check</th><th>Screenshot</th><th>From</th><th></th></tr>';
+  items.forEach((it, i) => {
+    const bad = digits(it.id).length !== 19;
+    const warn = consistencyWarn(it);
+    const inp = (f, cls, w) => `<input type="text" data-i="${i}" data-f="${f}" value="${esc(it[f])}" class="${cls || ''}" style="min-width:${w || 70}px">`;
+    h += `<tr><td>${i + 1}</td><td>${inp('id', bad ? 'bad' : '', 170)}</td><td>${inp('price', warn ? 'bad' : '')}</td><td>${inp('deal', warn ? 'bad' : '')}</td><td>${inp('pct', '', 50)}</td>
+      <td style="white-space:normal;min-width:200px;color:#d97706;font-size:12px">${esc(warn)}</td><td>${it.thumb ? `<img src="${it.thumb}" style="height:46px;border:1px solid #e2e8f0;border-radius:4px">` : ''}</td><td>${esc(it.src || 'manual')}</td><td><button class="light" data-del="${i}" style="padding:3px 9px;margin:0">✕</button></td></tr>`;
+  });
+  $('sItems').innerHTML = h;
+  $('sCount').textContent = items.length ? `(${items.length} rows)` : '';
+}
+function renderItemsKeepFocus(t) {
+  const i = t.dataset.i, f = t.dataset.f, pos = t.selectionStart;
+  renderItems();
+  const n = $('sItems').querySelector(`input[data-i="${i}"][data-f="${f}"]`);
+  if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+}
+$('sItems').addEventListener('input', e => {
+  const t = e.target; if (t.dataset.i == null) return;
+  items[+t.dataset.i][t.dataset.f] = t.value;
+  if (t.dataset.f === 'id') t.classList.toggle('bad', digits(t.value).length !== 19);
+  if (t.dataset.f === 'deal' || t.dataset.f === 'price' || t.dataset.f === 'pct') { renderItemsKeepFocus(t); }
+  schedule();
+});
+$('sBad').addEventListener('click', e => {
+  const b = e.target.closest('[data-apply]'); if (!b) return;
+  const id = b.dataset.apply;
+  const it = items.find(i => digits(i.id) === id); if (!it) return;
+  document.querySelectorAll('#sBad input[data-fix="' + id + '"]').forEach(inp => { it[inp.dataset.f] = inp.value.trim(); });
+  renderItems(); runCheck();
+});
+$('sItems').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  items.splice(+d.dataset.del, 1); renderItems(); schedule();
+});
+$('sAdd').onclick = () => { items.push({ id: '', price: '', deal: '', pct: '', src: 'manual' }); renderItems(); };
+$('sClear').onclick = () => { items = []; renderItems(); $('sProg').textContent = ''; schedule(); };
+$('sPasteBtn').onclick = () => {
+  const re = /(\d{15,21})\D+?\$?\s*(\d[\d,]*\.\d{2})(?:\D+?\$?\s*(\d[\d,]*\.\d{2}))?/g;
+  const seen = new Set(items.map(i => digits(i.id)));
+  const text = $('sPaste').value; let m, n = 0;
+  while ((m = re.exec(text))) {
+    if (seen.has(m[1])) continue;
+    seen.add(m[1]);
+    items.push({ id: m[1], price: m[2].replace(/,/g, ''), deal: (m[3] || '').replace(/,/g, ''), pct: '', src: 'pasted' }); n++;
+  }
+  $('sPaste').value = '';
+  renderItems(); schedule();
+  if (!n) msg('warn', '⚠ No “ID price” pairs found in the pasted text.');
+};
+renderItems();
+
+/* ---------- Excel upload ---------- */
+async function loadXl(file) {
+  const wb = new ExcelJS.Workbook();
+  const buf = await file.arrayBuffer();
+  if (/\.csv$/i.test(file.name)) {
+    // CSV: read every cell as text so long TikTok IDs keep all their digits
+    const x = XLSX.read(new TextDecoder().decode(buf), { type: 'string', raw: true });
+    const sh = x.Sheets[x.SheetNames[0]];
+    Object.keys(sh).forEach(k => { if (k[0] !== '!' && sh[k].t === 'n') { sh[k].t = 's'; sh[k].v = String(sh[k].w ?? sh[k].v); delete sh[k].w; } });
+    await wb.xlsx.load(XLSX.write(x, { bookType: 'xlsx', type: 'array' }));
+  } else if (/\.xls$/i.test(file.name)) {
+    const x = XLSX.read(buf, { type: 'array' });
+    await wb.xlsx.load(XLSX.write(x, { bookType: 'xlsx', type: 'array' }));
+  } else {
+    await wb.xlsx.load(buf);
+  }
+  return wb;
+}
+function findHeaderRow(ws) {
+  for (let r = 1; r <= Math.min(15, ws.rowCount); r++) {
+    let hit = false;
+    ws.getRow(r).eachCell({ includeEmpty: false }, c => { if (/tiktok\s*product\s*id/i.test(txt(c))) hit = true; });
+    if (hit) return r;
+  }
+  let best = 1, bc = 0;
+  for (let r = 1; r <= Math.min(12, ws.rowCount); r++) {
+    let n = 0; ws.getRow(r).eachCell({ includeEmpty: false }, c => { if (txt(c)) n++; });
+    if (n > bc) { bc = n; best = r; }
+  }
+  return best;
+}
+function fillSel(sel, list, prefs) {
+  sel.innerHTML = '<option value="">— choose a column —</option>' +
+    list.map(h => `<option value="${h.col}">${colName(h.col)} – ${esc(h.name)}</option>`).join('');
+  for (const p of prefs) { const f = list.find(h => p(h.name.toLowerCase())); if (f) { sel.value = String(f.col); break; } }
+}
+function populateCols(keepRow) {
+  const ws = wbPreview.worksheets[0];
+  if (!keepRow) $('sHdr').value = findHeaderRow(ws);
+  const list = [];
+  ws.getRow(+$('sHdr').value || 1).eachCell({ includeEmpty: false }, (c, i) => { const t = txt(c); if (t) list.push({ col: i, name: t.replace(/\s+/g, ' ') }); });
+  fillSel($('sColId'), list, [n => n === 'tiktok product id', n => n.includes('tiktok') && n.includes('id'), n => n.includes('tiktok')]);
+  fillSel($('sColFlash'), list, [n => n.includes('flash')]);
+  fillSel($('sColShop'), list, [n => n === 'shop price', n => n.includes('shop')]);
+  fillSel($('sColDeal'), list, [n => n === 'deal price', n => n.includes('deal')]);
+  renderXlPreview();
+}
+// Visible copy of the uploaded sheet: row numbers (click = header row), column letters, selected columns highlighted
+function renderXlPreview() {
+  const tb = $('sPreview');
+  if (!wbPreview) { tb.innerHTML = ''; return; }
+  const ws = wbPreview.worksheets[0];
+  const hdr = +$('sHdr').value || 1, first = +$('sFirst').value || hdr + 1;
+  const sel = { [+$('sColId').value]: 'cid', [+$('sColShop').value]: 'cshop', [+$('sColDeal').value]: 'cdeal', [+$('sColFlash').value]: 'cflash' };
+  const cols = Math.min(Math.max(ws.columnCount, 1), 20), rows = Math.min(ws.rowCount, Math.max(40, first + 15));
+  let h = '<tr><th class="rn"></th>';
+  for (let c = 1; c <= cols; c++) h += `<th>${colName(c)}</th>`;
+  h += '</tr>';
+  for (let r = 1; r <= rows; r++) {
+    const cls = r === hdr ? 'hdrrow' : (r === first ? 'firstrow' : '');
+    h += `<tr class="${cls}"><th class="rn" data-hrow="${r}" title="Click to use row ${r} as the header row">${r}</th>`;
+    for (let c = 1; c <= cols; c++) h += `<td class="${sel[c] || ''}">${esc(txt(ws.getRow(r).getCell(c)))}</td>`;
+    h += '</tr>';
+  }
+  tb.innerHTML = h;
+}
+$('sPreview').addEventListener('click', e => {
+  const t = e.target.closest('[data-hrow]'); if (!t || !wbPreview) return;
+  $('sHdr').value = t.dataset.hrow; populateCols(true); schedule();
+});
+$('sXl').onchange = async e => {
+  xlFile = e.target.files[0] || null; wbPreview = null;
+  $('sXlName').textContent = ''; $('sCols').classList.add('hidden');
+  if (xlFile) {
+    try {
+      wbPreview = await loadXl(xlFile);
+      $('sXlName').textContent = '✔ ' + xlFile.name;
+      $('sCols').classList.remove('hidden');
+      populateCols(false);
+    } catch (err) { msg('err', '❌ Could not read the Excel file: ' + esc(err.message || err)); xlFile = null; }
+  }
+  schedule();
+};
+$('sHdr').oninput = () => { if (wbPreview) { populateCols(true); schedule(); } };
+$('sFirst').oninput = () => { renderXlPreview(); schedule(); };
+['sColId', 'sColFlash', 'sColShop', 'sColDeal'].forEach(id => $(id).addEventListener('change', renderXlPreview));
+['sColId', 'sColFlash', 'sColShop', 'sColDeal', 'sPct', 'sTol', 'sFuzzy'].forEach(id => $(id).addEventListener('change', schedule));
+['sPct', 'sTol'].forEach(id => $(id).addEventListener('input', schedule));
+
+/* ---------- automatic check ---------- */
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function runCheck() {
+  if (ocrBusy) return;
+  $('sOut').classList.add('hidden');
+  const valid = items.filter(i => digits(i.id));
+  if (!valid.length || !wbPreview) return;
+  try {
+    const hdr = +$('sHdr').value || 1;
+    const cId = +$('sColId').value, cFlash = +$('sColFlash').value, cShop = +$('sColShop').value, cDeal = +$('sColDeal').value;
+    if (!cId || !cShop || !cDeal) { $('sResult').innerHTML = ''; return msg('warn', '⚠ Pick the TikTok Product ID, Shop Price and Deal Price columns for the Excel sheet.'); }
+    colsUsed = { hdr, cId, cFlash, cShop, cDeal };
+    const tol = parseFloat($('sTol').value); const tolerance = isNaN(tol) ? 0.02 : tol;
+    const expPct = $('sPct').value === '' ? null : parseFloat($('sPct').value);
+    const ws = wbPreview.worksheets[0];
+
+    const firstRow = +$('sFirst').value || hdr + 1;
+    const idRows = new Map(), dupRows = new Map();
+    let nonNumShop = 0, nonNumDeal = 0, dataRows = 0;
+    for (let r = firstRow; r <= ws.rowCount; r++) {
+      const R0 = ws.getRow(r);
+      const d = digits(txt(R0.getCell(cId)));
+      if (!d) continue;
+      dataRows++;
+      if (toNum(txt(R0.getCell(cShop))) == null) nonNumShop++;
+      if (toNum(txt(R0.getCell(cDeal))) == null) nonNumDeal++;
+      if (!idRows.has(d)) idRows.set(d, r);
+      else { if (!dupRows.has(d)) dupRows.set(d, [idRows.get(d)]); dupRows.get(d).push(r); }
+    }
+    $('sMsgs').innerHTML = '';
+    if (!idRows.size) return msg('err', '❌ No TikTok Product IDs found in the chosen Excel column (data is read from row ' + firstRow + ' down). Check the header row / column selection in the preview.');
+    // sanity checks on the selected columns / rows
+    if (cShop === cDeal) msg('err', '❌ Shop Price and Deal Price are set to the same column — pick two different columns.');
+    if (cId === cShop || cId === cDeal) msg('err', '❌ The Product ID column is also selected as a price column — check your selection.');
+    if (dataRows && nonNumShop / dataRows > 0.5) msg('warn', `⚠ ${nonNumShop} of ${dataRows} rows have no number in the Shop Price column — is the right column / header row selected?`);
+    if (dataRows && nonNumDeal / dataRows > 0.5) msg('warn', `⚠ ${nonNumDeal} of ${dataRows} rows have no number in the Deal Price column — is the right column / header row selected?`);
+    if (dupRows.size) msg('warn', `⚠ ${dupRows.size} TikTok Product ID(s) appear on more than one Excel row. Only the first row is compared: ` +
+      [...dupRows.entries()].slice(0, 8).map(([k, v]) => esc(k) + ' (rows ' + v.join(', ') + ')').join('; ') + (dupRows.size > 8 ? ' …' : ''));
+    const shotCount = new Map(); valid.forEach(i => { const k = digits(i.id); shotCount.set(k, (shotCount.get(k) || 0) + 1); });
+    const dupShots = [...shotCount.entries()].filter(([, n]) => n > 1);
+    if (dupShots.length) msg('warn', `⚠ ${dupShots.length} ID(s) are listed more than once in “Values read from screenshots”: ` + dupShots.slice(0, 8).map(([k]) => esc(k)).join(', '));
+
+    results = valid.map(it => {
+      const id = digits(it.id);
+      const tOrig = toNum(it.price), tDeal = toNum(it.deal), tPct = toNum(it.pct);
+      const res = { trace: it.trace || null, thumb: it.thumb || '', tw: it.tw || 0, th: it.th || 0, id, tOrig, tDeal, tPct, row: null, shop: null, deal: null, flash: '', issues: [], kind: 'ok', fuzzy: false };
+      let row = idRows.get(id);
+      if (!row && $('sFuzzy').checked) {
+        const c = [...idRows.keys()].filter(k => lev(k, id) <= 2);
+        if (c.length === 1) { row = idRows.get(c[0]); res.fuzzy = true; res.excelId = c[0]; }
+      }
+      if (!row) { res.kind = 'miss'; res.match = false; res.verdict = 'ID NOT IN EXCEL'; res.issues.push('ID not found in Excel'); return res; }
+      res.row = row;
+      const R = ws.getRow(row);
+      res.shop = toNum(txt(R.getCell(cShop)));
+      res.deal = toNum(txt(R.getCell(cDeal)));
+      res.flash = cFlash ? txt(R.getCell(cFlash)) : '';
+      res.shopOk = tOrig != null && res.shop != null && Math.abs(tOrig - res.shop) <= tolerance;
+      res.dealOk = tDeal != null && res.deal != null && Math.abs(tDeal - res.deal) <= tolerance;
+      if (tOrig == null) res.issues.push('No TikTok original price read');
+      else if (res.shop == null) res.issues.push('Shop Price empty in Excel');
+      else if (!res.shopOk) res.issues.push('Shop Price ≠ Original price');
+      if (tDeal == null) res.issues.push('No TikTok deal price read');
+      else if (res.deal == null) res.issues.push('Deal Price empty in Excel');
+      else if (!res.dealOk) res.issues.push('Deal Price ≠ TikTok deal price');
+      if (res.flash !== '') res.issues.push('Flash Sale Price is not blank (' + res.flash + ')');
+      if (res.shop != null && res.deal != null && res.deal >= res.shop - 0.005) res.issues.push('Excel Deal Price is not below Excel Shop Price');
+      const dupKey = res.excelId || id;
+      if (dupRows.has(dupKey)) res.issues.push('ID is on several Excel rows (' + dupRows.get(dupKey).join(', ') + ') — only row ' + row + ' was checked');
+      let pctShown = tPct;
+      if (pctShown == null && tOrig && tDeal) pctShown = Math.round((1 - tDeal / tOrig) * 1000) / 10;
+      res.pctShown = pctShown;
+      const cw = consistencyWarn(it); if (cw) res.issues.push('Screenshot read: ' + cw);
+      res.cw = cw;
+      if (expPct != null && pctShown != null && Math.abs(pctShown - expPct) > 1.0) res.issues.push('Discount is ' + pctShown + '%, expected ' + expPct + '%');
+      if (res.fuzzy) res.issues.push('Near-match ID — verify');
+      // Verdict is based ONLY on the values: TikTok original = Excel Shop Price AND TikTok deal = Excel Deal Price
+      res.match = !!(res.shopOk && res.dealOk);
+      res.verdict = res.match ? 'MATCH' : (cw ? 'CHECK READ' : 'NOT MATCH');
+      res.kind = res.match ? (res.fuzzy ? 'fuzzy' : 'ok') : 'bad';
+      return res;
+    });
+
+    results = results.map((r, i) => ({ r, i })).sort((a, b) => {
+      const ar = a.r.row == null ? Infinity : a.r.row, br = b.r.row == null ? Infinity : b.r.row;
+      return ar === br ? a.i - b.i : ar - br;
+    }).map(x => x.r);
+
+    // ---- separate list of NOT MATCH rows, in Excel row order — each with its TikTok screenshot and WHY it is not correct ----
+    const bad = results.filter(r => !r.match);
+    const whyList = r => {
+      const w = [];
+      if (r.row == null) { w.push('This TikTok ID was not found in your Excel sheet (the ID may be missing from the sheet, or misread from the screenshot).'); return w; }
+      if (r.verdict === 'CHECK READ') w.push('The screenshot values look misread: ' + r.cw + '. Compare with the image below and correct it in “Values read from screenshots”.');
+      if (!r.shopOk) {
+        if (r.tOrig == null) w.push('No TikTok original price could be read from the screenshot.');
+        else if (r.shop == null) w.push('Shop Price is empty in your Excel (TikTok original price is ' + money(r.tOrig) + ').');
+        else w.push('Shop Price is wrong: Excel has ' + money(r.shop) + ' but TikTok original price is ' + money(r.tOrig) + ' (difference ' + money(Math.abs(r.shop - r.tOrig)) + ').');
+      }
+      if (!r.dealOk) {
+        if (r.tDeal == null) w.push('No TikTok deal price could be read from the screenshot.');
+        else if (r.deal == null) w.push('Deal Price is empty in your Excel (TikTok deal price is ' + money(r.tDeal) + ').');
+        else w.push('Deal Price is wrong: Excel has ' + money(r.deal) + ' but TikTok deal price is ' + money(r.tDeal) + ' (difference ' + money(Math.abs(r.deal - r.tDeal)) + ').');
+      }
+      if (r.flash !== '') w.push('Flash Sale Price is not blank in Excel (' + r.flash + ').');
+      r.issues.filter(x => /^Discount is/.test(x)).forEach(x => w.push(x + '.'));
+      if (r.fuzzy) w.push('The ID matched only as a near-match to Excel ID ' + r.excelId + ' — verify it is the same product.');
+      return w;
+    };
+    bad.forEach(r => { r.why = whyList(r); r.badIssue = r.why.join(' | '); });
+    if (!bad.length) {
+      $('sBad').innerHTML = '<div class="msg" style="background:#f0fdf4;border:1px solid #bbf7d0">✔ No NOT MATCH rows — everything matches.</div>';
+    } else {
+      const traceHtml = r => {
+        const t = r.trace;
+        if (!t) return `<div style="font-size:12px;color:#6b7280;margin:6px 0">This row was typed / pasted, not read from a screenshot.</div>`;
+        const img = u => u ? `<img src="${u}" style="height:42px;border:1px solid #cbd5e1;border-radius:4px;display:block">` : '—';
+        const tr = (label, im, tok, raws, used) => `<tr><td><b>${label}</b></td><td>${img(im)}</td><td>${esc(tok || '— nothing —')}</td><td style="white-space:normal;font-size:12px;min-width:200px">${raws.length ? raws.map(esc).join('<br>') : '—'}</td><td><b>${used}</b></td></tr>`;
+        const id = esc(r.id);
+        return `<details style="margin:8px 0" open><summary style="cursor:pointer;font-weight:700;font-size:13px;color:#0f4761">How the tool read the TikTok values from the screenshot</summary>` +
+          `<div style="font-size:12px;color:#475569;margin:4px 0"><b>Column positions used:</b> ${esc(t.how || '')}</div>` +
+          ((t.tried || []).length > 1 || ((t.tried || [])[0] && (t.tried[0].warn)) ? `<div style="font-size:12px;color:#475569;margin:4px 0"><b>Positions the tool tried (best score wins, 7 = fully consistent):</b><ol style="margin:2px 0 4px 18px;padding:0">` +
+            t.tried.map(x => `<li>${esc(x.name)} → original ${esc(x.price || '—')}, deal ${esc(x.deal || '—')}, % off ${esc(x.pct || '—')} · score ${x.score}${x.warn ? ' · ✘ ' + esc(x.warn) : ' · ✔ consistent'}</li>`).join('') + `</ol></div>` : '') +
+          `<table style="margin:4px 0;width:auto"><tr><th>Field</th><th>Area it looked at</th><th>Read from full screenshot</th><th>Read after zooming in</th><th>Used</th></tr>` +
+          tr('Original price', t.imgs.o, t.tok.o, t.raws.o, money(r.tOrig)) +
+          tr('Deal price', t.imgs.d, t.tok.d, t.raws.d, money(r.tDeal)) +
+          tr('% off', t.imgs.p, t.tok.p, t.raws.p, r.tPct != null ? r.tPct + '%' : '—') + `</table>` +
+          `<ul style="margin:4px 0 6px 18px;padding:0;font-size:12px;line-height:1.5;color:#475569">${(t.notes || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
+          `<div style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">` +
+            `<b>Look at the image below and correct if the tool misread it:</b>` +
+            `Original <input data-fix="${id}" data-f="price" value="${esc(r.tOrig ?? '')}" style="width:80px">` +
+            `Deal <input data-fix="${id}" data-f="deal" value="${esc(r.tDeal ?? '')}" style="width:80px">` +
+            `% off <input data-fix="${id}" data-f="pct" value="${esc(r.tPct ?? '')}" style="width:50px">` +
+            `<button class="light" data-apply="${id}" style="padding:4px 12px;margin:0">Apply &amp; re-check</button></div></details>`;
+      };
+      const cmp = (label, tv, xv, ok) => `<tr><td><b>${label}</b></td><td>${money(tv)}</td><td>${money(xv)}</td><td class="${ok ? 'y' : 'x'}">${ok ? '✔ same' : '✘ different'}</td></tr>`;
+      let cards = '';
+      bad.forEach((r, i) => {
+        const imgW = Math.min(r.tw || 520, 560);
+        cards += `<div style="background:#fff;border:1px solid #fecdd3;border-left:5px solid #dc2626;border-radius:8px;padding:10px 14px;margin:10px 0">` +
+          `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">` +
+            `<b style="font-size:14px">#${i + 1} &nbsp;·&nbsp; Excel row ${r.row ?? '—'} &nbsp;·&nbsp; ID ${esc(r.id)}</b>` +
+            `<span style="background:${r.verdict === 'CHECK READ' ? '#fef3c7' : '#fee2e2'};color:${r.verdict === 'CHECK READ' ? '#92400e' : '#991b1b'};border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700">${r.verdict}</span></div>` +
+          (r.row != null ? `<table style="margin:8px 0;width:auto;min-width:420px"><tr><th></th><th>TikTok</th><th>Your Excel</th><th>Result</th></tr>` +
+            cmp('Original price vs Shop Price', r.tOrig, r.shop, r.shopOk) + cmp('Deal price vs Deal Price', r.tDeal, r.deal, r.dealOk) + `</table>` : '') +
+          `<div style="font-size:13px;font-weight:700;color:#991b1b;margin-top:6px">Why it is not correct</div>` +
+          `<ul style="margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.55">${r.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
+          traceHtml(r) +
+          (r.thumb ? `<div style="font-size:12px;color:#6b7280;margin-bottom:3px">TikTok screenshot for this product:</div><img src="${r.thumb}" style="width:${imgW}px;max-width:100%;border:1px solid #cbd5e1;border-radius:6px;display:block">`
+                   : `<div style="font-size:12px;color:#6b7280">No screenshot available (row was added manually / pasted).</div>`) +
+          `</div>`;
+      });
+      const copy = bad.map(r => `Row ${r.row ?? '-'}\t${r.id}\t${r.badIssue}`).join('\n');
+      $('sBad').innerHTML = `<div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:12px 16px;margin:14px 0">` +
+        `<b style="color:#dc2626;font-size:14px">⚠ NOT MATCH list — ${bad.length} row(s), sorted by Excel row number</b> <span style="font-size:12px;color:#6b7280">(rows marked CHECK READ are probably screenshot-reading errors, not real mismatches)</span>` +
+        cards +
+        `<textarea readonly style="width:100%;height:90px;margin-top:8px">${esc(copy)}</textarea>` +
+        `<div style="margin-top:6px"><button id="sDlBad" class="green">⬇ Download NOT MATCH list with screenshots (.xlsx)</button></div></div>`;
+      $('sDlBad').onclick = async () => {
+        const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Not match');
+        ws.columns = [{ width: 5 }, { width: 10 }, { width: 24 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 80 }, { width: 80 }];
+        const hr = ws.addRow(['#', 'Excel row', 'TikTok ID', 'TikTok original', 'Excel Shop Price', 'TikTok deal', 'Excel Deal Price', 'Why it is not correct', 'How the TikTok values were read']);
+        hr.font = { bold: true };
+        bad.forEach((r, i) => {
+          const row = ws.addRow([i + 1, r.row ?? '', r.id, r.tOrig, r.shop, r.tDeal, r.deal, r.why.join('\n'), r.trace ? [r.trace.how].concat(r.trace.notes || []).join('\n') : '']);
+          row.getCell(9).alignment = { wrapText: true, vertical: 'top' };
+          row.getCell(3).numFmt = '@';
+          row.getCell(8).alignment = { wrapText: true, vertical: 'top' };
+          row.height = Math.max(18, 16 * Math.max(r.why.reduce((n, x) => n + Math.ceil(x.length / 85), 0), r.trace ? 1 + (r.trace.notes || []).length * 2 : 1));
+          row.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } }; });
+          if (r.thumb) {
+            const imgRow = ws.addRow(['']);
+            const w = Math.min(r.tw || 520, 520), h = Math.round(w * (r.th || 100) / (r.tw || 520));
+            imgRow.height = h * 0.75 + 8;
+            const imgId = wb.addImage({ base64: r.thumb, extension: 'jpeg' });
+            ws.addImage(imgId, { tl: { col: 1, row: imgRow.number - 1 }, ext: { width: w, height: h } });
+          }
+          ws.addRow(['']);
+        });
+        save(await wb.xlsx.writeBuffer(), 'Not_match_list.xlsx');
+      };
+    }
+
+    const cnt = k => results.filter(r => r.kind === k).length;
+    $('sMetrics').innerHTML =
+      `<div class="metric"><b>${results.length}</b><span>IDs from screenshots</span></div>` +
+      `<div class="metric"><b style="color:#16a34a">${results.filter(r => r.match).length}</b><span>MATCH ✔</span></div>` +
+      `<div class="metric"><b style="color:#dc2626">${cnt('bad')}</b><span>NOT MATCH ✘</span></div>` +
+      `<div class="metric"><b style="color:#d97706">${cnt('fuzzy')}</b><span>Match via near-match ID</span></div>` +
+      `<div class="metric"><b style="color:#6b7280">${cnt('miss')}</b><span>Not in Excel</span></div>`;
+    const cell = (v, ok) => `<td class="${ok === false ? 'x' : ok === true ? 'y' : ''}">${v}</td>`;
+    let h = '<tr><th>Excel row</th><th>TikTok ID</th><th>TikTok original</th><th>Excel Shop Price</th><th>Shop ✓</th>' +
+      '<th>TikTok deal</th><th>Excel Deal Price</th><th>Deal ✓</th><th>% off</th><th>Flash price</th><th>Match?</th><th>Notes</th></tr>';
+    results.forEach(r => {
+      h += `<tr class="${r.kind}"><td>${r.row ?? '—'}</td><td>${esc(r.id)}</td><td>${money(r.tOrig)}</td><td>${money(r.shop)}</td>` +
+        cell(r.row ? (r.shopOk ? '✔' : '✘') : '—', r.row ? r.shopOk : null) +
+        `<td>${money(r.tDeal)}</td><td>${money(r.deal)}</td>` +
+        cell(r.row ? (r.dealOk ? '✔' : '✘') : '—', r.row ? r.dealOk : null) +
+        `<td>${r.pctShown != null ? r.pctShown + '%' : '—'}</td><td>${r.row ? (r.flash === '' ? 'blank ✔' : esc(r.flash)) : '—'}</td>` +
+        `<td class="st"><b>${r.verdict}</b></td><td style="white-space:normal;min-width:240px">${esc(r.issues.join('; '))}</td></tr>`;
+    });
+    $('sResult').innerHTML = h;
+    $('sOut').classList.remove('hidden');
+  } catch (err) {
+    console.error(err);
+    msg('err', '❌ ' + esc(err.message || err));
+  }
+}
+
+/* ---------- downloads ---------- */
+function save(buf, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('sDlRep').onclick = async () => {
+  const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Price check');
+  ws.addRow(['Excel row', 'TikTok ID', 'TikTok original', 'Excel Shop Price', 'Shop match', 'TikTok deal', 'Excel Deal Price', 'Deal match', '% off', 'Flash price', 'Match?', 'Notes']);
+  results.forEach(r => ws.addRow([r.row ?? '', r.id, r.tOrig, r.shop, r.row ? (r.shopOk ? 'YES' : 'NO') : '', r.tDeal, r.deal, r.row ? (r.dealOk ? 'YES' : 'NO') : '', r.pctShown ?? '', r.row ? (r.flash === '' ? 'blank' : r.flash) : '', r.verdict, r.issues.join('; ')]));
+  ws.getRow(1).font = { bold: true };
+  ws.columns.forEach((c, i) => c.width = i === 1 ? 22 : i === 11 ? 50 : 16);
+  ws.getColumn(2).numFmt = '@';
+  ws.eachRow((row, n) => {
+    if (n === 1) return;
+    const r = results[n - 2];
+    if (r.kind === 'bad' || r.kind === 'miss') row.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFC7CE' } }; });
+    else if (r.kind === 'fuzzy') row.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFEB9C' } }; });
+  });
+  save(await wb.xlsx.writeBuffer(), 'Price_check_report.xlsx');
+};
+$('sDlMark').onclick = async () => {
+  const wb = await loadXl(xlFile); const ws = wb.worksheets[0];
+  const red = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFC7CE' } };
+  results.forEach(r => {
+    if (!r.row) return;
+    const R = ws.getRow(r.row);
+    if (!r.shopOk) R.getCell(colsUsed.cShop).fill = red;
+    if (!r.dealOk) R.getCell(colsUsed.cDeal).fill = red;
+    if (colsUsed.cFlash && r.flash !== '') R.getCell(colsUsed.cFlash).fill = red;
+  });
+  save(await wb.xlsx.writeBuffer(), xlFile.name.replace(/\.(xlsx|xls|csv)$/i, '') + '_checked.xlsx');
+};
+})();
+</script>
+
 </body>
 </html>

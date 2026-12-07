@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#0b0101; color:#1f2933; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f7f7f7; color:#1f2933; }
   .hidden { display:none !important; }
 
   /* ---------- top navigation ---------- */
@@ -18,20 +18,20 @@
   nav .brand { color:#191818; font-weight:700; font-size:17px; margin-right:18px; padding:14px 0; }
   nav a { color:#000000; text-decoration:none; padding:15px 16px; font-size:14px; font-weight:600; border-bottom:3px solid transparent; cursor:pointer; }
   nav a:hover { color:#000000; }
-  nav a.active { color:#000000; border-bottom-color:#eeeaea; }
+  nav a.active { color:#860303; border-bottom-color:#eeeaea; }
   .page { padding:24px; }
 
   /* ---------- Flash Sale page ---------- */
   #page-flash .card { max-width:820px; margin:auto; background:#fafbfa; border-radius:10px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
   #page-flash h1 { margin:0 0 4px; font-size:22px; }
-  #page-flash .sub { color:#050505; margin:0 0 20px; font-size:14px; }
+  #page-flash .sub { color:#fbfbfb; margin:0 0 20px; font-size:14px; }
   #page-flash .row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
   #page-flash label { display:flex; flex-direction:column; font-size:13px; font-weight:600; gap:4px; flex:1; min-width:150px; }
   #page-flash select { padding:8px; border:1px solid #f2f2f2; border-radius:6px; font-size:14px; flex:1; }
   #page-flash input { padding:8px; border:1px solid #cbd2d9; border-radius:6px; font-size:14px; }
   #page-flash details { margin:8px 0 16px; }
   #page-flash summary { cursor:pointer; font-size:14px; font-weight:600; margin-bottom:10px; }
-  #page-flash button { background:#1c2224; color:#fff; border:0; padding:10px 20px; border-radius:6px; font-size:15px; cursor:pointer; }
+  #page-flash button { background:#000000; color:#fff; border:0; padding:10px 20px; border-radius:6px; font-size:15px; cursor:pointer; }
   #page-flash button:hover { background:#0b3549; }
   #page-flash h2 { font-size:18px; color:#0f4761; margin:22px 0 8px; }
   #page-flash table { border-collapse:collapse; width:100%; font-family:"Times New Roman",serif; font-size:15px; }
@@ -40,7 +40,7 @@
   /* ---------- ID Mapper page ---------- */
   #page-mapper { --bg:#f8f8f8; --card:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#ff4b4b; --ok:#16a34a; --bad:#dc2626; padding:0; }
   #page-mapper .layout { display:flex; min-height:calc(100vh - 52px); background:var(--bg); }
-  #page-mapper aside { width:320px; background:#e8e6bc; border-right:1px solid var(--line); padding:22px; flex-shrink:0; }
+  #page-mapper aside { width:320px; background:#ffffff; border-right:1px solid var(--line); padding:22px; flex-shrink:0; }
   #page-mapper main { flex:1; padding:28px 34px; overflow:auto; min-width:0; }
   #page-mapper h1 { font-size:24px; margin:0 0 4px; }
   #page-mapper h2 { font-size:16px; margin:26px 0 10px; }
@@ -74,6 +74,65 @@
   #page-mapper .pick select, #page-mapper .pick input { width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin:3px 0 8px; }
   @media (max-width:800px){ #page-mapper .layout { flex-direction:column; } #page-mapper aside { width:auto; border-right:0; border-bottom:1px solid var(--line); } }
 
+  /* ---------- editable sheet + SKU highlighter ---------- */
+  #page-mapper .hlbox { background:#fffbe6; border:2px solid #facc15; border-radius:10px; padding:12px 16px; margin:14px 0; position:sticky; top:52px; z-index:5; }
+  #page-mapper .hlnow { font-size:22px; font-weight:700; font-family:Consolas,monospace; word-break:break-all; }
+  #page-mapper .hlrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:13px; }
+  #page-mapper .hltrack { height:7px; background:#e5e7eb; border-radius:4px; margin-top:8px; overflow:hidden; }
+  #page-mapper #hlBar { height:100%; width:0; background:#16a34a; }
+  #page-mapper .insights details { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:9px 14px; margin-top:8px; font-size:14px; }
+  #page-mapper .insights summary { cursor:pointer; }
+  #page-mapper .insights .chips { max-height:170px; overflow:auto; margin-top:8px; }
+  #page-mapper .insights .grp { margin-bottom:4px; }
+  #page-mapper .insights .chip { background:#e2e8f0; color:#1f2933; padding:4px 9px; margin:0 6px 6px 0; font-size:12px; }
+  #page-mapper .toolbar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  #page-mapper .toolbar button, #page-mapper .hlrow button.light { background:#e2e8f0; color:#1f2933; padding:7px 11px; font-size:13px; }
+  #page-mapper .findbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px; }
+  #page-mapper .findbar input[type=search] { flex:1; min-width:240px; padding:8px 10px; border:2px solid #2563eb; border-radius:8px; font-size:14px; }
+  #page-mapper .findbar button { background:#e2e8f0; color:#1f2933; padding:7px 11px; font-size:13px; }
+  #page-mapper #grid tr td.found.found { background:#f9a8d4; }
+  #page-mapper .inprev td.found { background:#f9a8d4; font-weight:700; }
+  #page-mapper .fxbar { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+  #page-mapper .fxbar b { min-width:54px; font-size:13px; }
+  #page-mapper .fxbar input { flex:1; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; }
+  #page-mapper #gridWrap { max-height:65vh; outline:none; user-select:none; }
+  #page-mapper #grid { border-collapse:separate; border-spacing:0; width:auto; min-width:100%; }
+  #page-mapper #grid td, #page-mapper #grid th { border-width:0 1px 1px 0; min-width:90px; height:30px; cursor:cell; }
+  #page-mapper #grid th { z-index:2; cursor:pointer; }
+  #page-mapper #grid th.rh { position:sticky; left:0; top:auto; min-width:46px; z-index:1; }
+  #page-mapper #grid th.corner { left:0; min-width:46px; z-index:3; }
+  #page-mapper #grid td.hd { background:#dbeafe; font-weight:700; }
+  #page-mapper #grid td.miss { background:#fee2e2; }
+  #page-mapper #grid td.conf { background:#fed7aa; }
+  #page-mapper #grid tr.done td { background:#dcfce7; }
+  #page-mapper #grid tr.cur td, #page-mapper #grid tr.cur th { background:#fde047; font-weight:700; }
+  #page-mapper #grid td.sel { box-shadow:inset 0 0 0 100px rgba(37,99,235,.12); }
+  #page-mapper #grid td.active { outline:2px solid #2563eb; outline-offset:-2px; }
+  #page-mapper #grid .cellInput { width:100%; min-width:80px; border:0; outline:0; font:inherit; background:#fff; user-select:text; }
+
+  /* ---------- copied marks (screen only, never written to Excel) ---------- */
+  #page-mapper #grid tr td.copied.copied, #page-mapper .inprev td.copied { background:#c4b5fd; box-shadow:inset 0 0 0 2px #7c3aed; }
+  #page-mapper #grid tr td.copied.copied::after, #page-mapper .inprev td.copied::after { content:" ✓"; color:#5b21b6; font-weight:700; }
+  #page-mapper #grid tr td.variant.variant { outline:2px dashed #db2777; outline-offset:-3px; }
+
+  #page-mapper #grid .hc.hc { display:none; }
+
+  /* ---------- Flash Sale / Auction switch ---------- */
+  #page-mapper .modebar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 14px; font-size:13px; }
+  #page-mapper .modebar button { background:#e2e8f0; color:#1f2933; }
+  #page-mapper .modebar button.on { background:#111827; color:#fff; }
+  #page-mapper .bidbox { background:#eff6ff; border:2px solid #2563eb; border-radius:10px; padding:12px 16px; margin:12px 0; }
+  #page-mapper .bidbox .line { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  #page-mapper .bidbox label { font-size:12px; font-weight:700; display:flex; flex-direction:column; gap:4px; }
+  #page-mapper .bidbox textarea, #page-mapper .bidbox select, #page-mapper .bidbox input { font-family:inherit; padding:9px 10px; border:2px solid #93c5fd; border-radius:8px; font-size:16px; width:220px; }
+  #page-mapper #bidInfo { font-size:13px; margin-top:8px; min-height:18px; }
+
+  /* ---------- check panel ---------- */
+  #page-mapper #check { position:fixed; right:16px; bottom:16px; width:440px; max-width:calc(100vw - 32px); max-height:60vh; overflow:auto; background:#fff; border:2px solid #db2777; border-radius:12px; padding:12px 14px; box-shadow:0 8px 30px rgba(0,0,0,.25); z-index:20; font-size:13px; }
+  #page-mapper #check h3 { margin:12px 0 4px; font-size:13px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  #page-mapper #check button { background:#e2e8f0; color:#1f2933; padding:5px 9px; font-size:12px; }
+  #page-mapper #check table td, #page-mapper #check table th { padding:3px 7px; position:static; text-align:left; }
+
   /* ---------- Tutorials page ---------- */
   #page-help { max-width:900px; margin:auto; }
   #page-help h1 { font-size:24px; margin:0 0 4px; }
@@ -91,7 +150,7 @@
   #page-help .warn { color:#9b0000; font-style:italic; font-size:14px; margin:10px 0; }
   #page-help .times { columns:2; font-family:Consolas,monospace; font-size:14px; line-height:1.8; }
   #page-help .calc { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; }
-  #page-help .calc input { padding:7px; border:1px solid #cbd2d9; border-radius:6px; width:120px; }
+  #page-help .calc input { padding:7px; border:1px solid #04192e; border-radius:6px; width:120px; }
   #page-help .calc b { color:#16a34a; font-size:18px; }
   #page-help .tool-link { color:#dce0e2; font-weight:600; cursor:pointer; text-decoration:underline; }
 
@@ -156,8 +215,8 @@
   <span class="brand">🛍 TikTok Shop Toolkit</span>
   <a data-page="flash">⚡ Flash Sale Generator</a>
   <a data-page="mapper">💎 TikTok ID Mapper</a>
-  <a data-page="shots">📸 Screenshot Price Checker</a>
   <a data-page="help">📘 Tutorials &amp; Reference</a>
+    <a data-page="shots">📸 Screenshot Price Checker</a>
 </nav>
 
 <!-- ======================= PAGE 1: FLASH SALE ======================= -->
@@ -193,8 +252,8 @@
       <label>Gap between sales (seconds) <input type="number" id="gap" value="1" min="0"></label>
     </div>
     <div class="row">
-      <label>Start column header <input type="text" id="hd2" value="Start Time (ET)"></label>
-      <label>End column header <input type="text" id="hd3" value="Start Time (EDT)"></label>
+      <label>Start column header <input type="text" id="hd2" value="Start Time (EST)"></label>
+      <label>End column header <input type="text" id="hd3" value="End Time (EST)"></label>
     </div>
   </details>
 
@@ -236,7 +295,7 @@
   </div>
 
   <label class="opt"><input type="checkbox" id="stripSize" checked>
-    <span>Ignore the size part after “-” when matching (TT019-18 → TT019).</span></label>
+    <span>Ignore a <b>number</b> size after “-” (TT019-18 → TT019). Letter variants are never ignored.</span></label>
 
   <div class="options-group">
     <div class="options-group-title">TikTok ID Output Format</div>
@@ -266,25 +325,93 @@
     <span>Pre-fill <b>Shop Price</b> from Sell Price and <b>Deal Price</b> from Group Deal. Leave off for empty columns.</span></label>
 
   <button id="go" disabled>Generate final file</button>
-  <p class="how"><br>Matching ignores the size part: <b>TT019-18</b> and <b>TT019-20</b> match <b>TT019</b>.
-  Letter variants are matched exactly: if TikTok only has <b>TT015A</b>, only <b>TT015A</b> gets the ID and <b>TT015B</b> stays blank. A plain <b>TT015</b> still matches <b>TT015A</b>.</p>
+  <p class="how"><br><b>TT019-18</b> and <b>TT019-20</b> match <b>TT019</b>.<br>
+  <b>ABCD</b>, <b>ABCDA</b> and <b>ABCD-A</b> are three different products.<br>
+  If one SKU has two different TikTok IDs, it is left blank and marked orange for you to check.</p>
 </aside>
 
 <main>
   <h1>Result</h1>
   <div class="sub" id="hint">Upload both files and click “Generate final file”.</div>
+  <div class="modebar">
+    <b>Condition:</b>
+    <button id="modeFlash" class="on">⚡ Flash Sale</button>
+    <button id="modeAuction">🔨 Auction</button>
+    <label><input type="checkbox" id="checkOnClick" checked> Check all 3 sheets when I click a SKU or ID</label>
+  </div>
   <div id="msgs"></div>
   <div id="pv1"></div>
   <div id="pv2"></div>
 
   <div id="out" class="hidden">
     <div class="metrics" id="metrics"></div>
+    <div id="insights" class="insights"></div>
     <div id="unmatchedSection"></div>
+
+    <div class="hlbox">
+      <div style="font-size:12px;font-weight:700;color:#854d0e">SKU HIGHLIGHTER — current SKU</div>
+      <div class="hlnow" id="hlNow"></div>
+      <div style="font-size:13px;color:#475569">TikTok ID: <span id="hlId"></span></div>
+      <div class="hlrow">
+        <button id="hlPrev" class="light">⬅ Previous</button>
+        <button id="hlNext" style="background:#16a34a">▶ Start / Done → Next SKU</button>
+        <button id="hlCopy" class="light">📋 Copy again</button>
+        <button id="hlReset" class="light">↺ Reset</button>
+        <label>Copy: <select id="hlWhat"><option value="sku">SKU</option><option value="id">TikTok ID</option></select></label>
+        <b id="hlProg"></b>
+      </div>
+      <div class="hltrack"><div id="hlBar"></div></div>
+      <div style="font-size:12px;color:#475569;margin-top:6px"><span id="hlCopied"></span> &nbsp; Shortcuts: <b>Alt + ↓</b> next, <b>Alt + ↑</b> back. Click any SKU to jump to it.</div>
+    </div>
+
+    <div class="bidbox hidden" id="bidBox">
+      <div class="line">
+        <label>Paste SKU (one or many) <textarea id="bidSku" rows="2" autocomplete="off"></textarea></label>
+        <label>Take Bid Price from column <select id="bidSrc"></select></label>
+        <label style="flex-direction:row;align-items:center;padding-bottom:10px"><input type="checkbox" id="bidAdd" style="width:auto;border:0"> Add $10 (Cost + $10)</label>
+      </div>
+      <div id="bidInfo"></div>
+    </div>
+
+    <h2>Edit your sheet</h2>
+    <div class="toolbar" id="toolbar">
+      <button data-act="rowAbove">➕ Row above</button>
+      <button data-act="rowBelow">➕ Row below</button>
+      <button data-act="delRow">🗑 Delete row(s)</button>
+      <button data-act="colLeft">➕ Column left</button>
+      <button data-act="colRight">➕ Column right</button>
+      <button data-act="delCol">🗑 Delete column(s)</button>
+      <button data-act="undo">↶ Undo</button>
+      <button data-act="redo">↷ Redo</button>
+    </div>
+    <div class="toolbar" id="colbar">
+      <button data-act="copyCol">📄 Copy column</button>
+      <button data-act="pasteCol">📋 Paste over column</button>
+      <button data-act="insertCopied">⤵ Paste as new column</button>
+      <button data-act="clearMarks">🧽 Clear purple marks</button>
+      <button data-act="hideCol">🙈 Hide column(s)</button>
+      <button data-act="unhideAll">👁 Unhide all columns</button>
+      <b id="hiddenInfo" style="font-size:12px;color:#b45309;align-self:center"></b>
+      <span id="colInfo" style="font-size:12px;color:#475569;align-self:center">Click a column letter, then Copy column.</span>
+    </div>
+    <div class="findbar">
+      <input type="search" id="find" placeholder="🔍 Search SKU, ID or any text (Ctrl+F)" autocomplete="off">
+      <button id="findPrev">▲ Prev</button>
+      <button id="findNext">▼ Next</button>
+      <button id="findClear">✕ Clear</button>
+      <label><input type="checkbox" id="findExact"> Exact match only</label>
+      <b id="findInfo"></b>
+    </div>
+    <div class="fxbar"><b id="cellRef"></b><input type="text" id="fx" placeholder="Cell value"></div>
+    <div class="tablewrap" id="gridWrap" tabindex="0"><table id="grid"></table></div>
+    <div class="how">Double-click or just type to edit · Enter / Tab / arrows to move · Shift+click to select a range · Ctrl+C / Ctrl+V works with Excel.</div>
+
     <h2>Download</h2>
+    <label class="opt"><input type="checkbox" id="addSummary" checked><span>Add a <b>SKU Summary</b> sheet (duplicates and letter-ending SKUs)</span></label>
+    <label class="opt"><input type="checkbox" id="keepTicks"><span>Colour the finished SKUs green in the downloaded file</span></label>
     <button id="mdl" class="big">⬇ Download final Excel file</button>
-    <h2>Preview</h2>
-    <div class="tablewrap"><table id="t1"></table></div>
   </div>
+  <div id="check" class="hidden"></div>
 </main>
 </div>
 </div>
@@ -747,6 +874,807 @@ window.patchXlsx = async function (buf, opt) {
 };
 </script>
 
+<!-- ======================= SKU MATCHER ======================= -->
+<script>
+window.SkuMatch = (function(){
+  // Only a NUMBER after the last "-" is a size (TT019-18, TT019-7.5). "-A", "-B" etc. are different products.
+  const SIZE_RE = /-\d{1,2}(?:\.\d{1,2})?$/;
+  const norm = s => String(s ?? '').normalize('NFKC').replace(/[​-‍﻿]/g, '')
+    .replace(/[‐-―−]/g, '-').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim().toUpperCase();
+  const add = (m, k, v) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v); };
+  function build(pairs) {
+    const exact = new Map(), sized = new Map();
+    pairs.forEach(([sku, id]) => {
+      const k = norm(sku); if (!k || !id) return;
+      add(exact, k, id);
+      if (SIZE_RE.test(k)) add(sized, k.replace(SIZE_RE, ''), id);
+    });
+    return { exact, sized };
+  }
+  // Returns {id, conflict}. Never guesses between two different TikTok IDs.
+  function lookup(index, sku, ignoreSize) {
+    const k = norm(sku);
+    let found = index.exact.get(k);
+    if (!found && ignoreSize) {
+      const base = k.replace(SIZE_RE, '');
+      found = new Set([...(index.exact.get(base) || []), ...(index.sized.get(base) || [])]);
+    }
+    const ids = [...(found || [])];
+    return ids.length === 1 ? { id: ids[0], conflict: null } : { id: '', conflict: ids.length ? ids : null };
+  }
+  return { norm, build, lookup };
+})();
+</script>
+
+<!-- ======================= EDITABLE SPREADSHEET + SKU HIGHLIGHTER ======================= -->
+<script>
+window.SheetEditor = (function(){
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+const colNum = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
+
+let M = null;                 // the sheet being edited
+let lookupFn = null;          // finds the TikTok ID again when a SKU is edited
+let undoStack = [], redoStack = [], uid = 0;
+let sel = { r: 0, c: 0, r2: 0, c2: 0 };
+let curUid = null;            // row highlighted by the SKU highlighter
+let editing = null, painted = [];
+let copied = new Set();       // cells you copied: purple on screen only
+let colClip = null;           // copied column(s)
+let auction = false;
+let cellHook = null;
+let source = new Map(), sourceNames = [];   // SKU -> its row in the first sheet, as uploaded
+
+const newRow = n => ({ uid: ++uid, height: undefined, hidden: false, done: false, conflict: false, cells: Array.from({ length: n }, () => ({ k: ++uid, v: null, s: {}, dv: null })) });
+
+/* ---------- read the generated worksheet ---------- */
+function fromSheet(ws, info) {
+  const merges = (ws.model.merges || []).map(a => {
+    const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(a);
+    return m && { t: +m[2], l: colNum(m[1]), b: +m[4], r: colNum(m[3]) };
+  }).filter(Boolean);
+  const nR = Math.max(ws.rowCount, 1), nC = Math.max(ws.columnCount, info.idCol, info.skuCol);
+  const rows = [];
+  for (let r = 1; r <= nR; r++) {
+    const R = ws.getRow(r), row = newRow(0);
+    row.height = R.height; row.hidden = !!R.hidden; row.conflict = info.conflicts.has(r);
+    for (let c = 1; c <= nC; c++) {
+      const cell = R.getCell(c);
+      let v = cell.value;
+      if (cell.isMerged && cell.master.address !== cell.address) v = null;
+      else if (v && typeof v === 'object' && (v.formula || v.sharedFormula)) v = { formula: cell.formula, result: cell.result };
+      row.cells.push({ k: ++uid, v, s: Object.assign({}, cell.style), dv: cell.dataValidation || null });
+    }
+    rows.push(row);
+  }
+  const cols = Array.from({ length: nC }, (_, i) => { const c = ws.getColumn(i + 1); return { width: c.width, hidden: !!c.hidden }; });
+  const images = ws.getImages().map((im, i) => ({
+    i, tl: { r: im.range.tl.nativeRow, c: im.range.tl.nativeCol },
+    br: im.range.br ? { r: im.range.br.nativeRow, c: im.range.br.nativeCol } : null
+  }));
+  return { rows, cols, merges, images, hdr: info.hdr, skuCol: info.skuCol - 1, idCol: info.idCol - 1, mode: info.mode, dirty: false };
+}
+
+/* ---------- values ---------- */
+function show(cell) {
+  const v = cell.v;
+  if (v == null) return '';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'object') {
+    if (v.formula) return v.result == null || typeof v.result === 'object' ? '=' + v.formula : String(v.result);
+    if (v.richText) return v.richText.map(t => t.text).join('');
+    if (v.text != null) return String(v.text.richText ? v.text.richText.map(t => t.text).join('') : v.text);
+    return v.error || '';
+  }
+  const f = (cell.s && cell.s.numFmt) || '';
+  if (typeof v === 'number' && f.includes('%')) return +(v * 100).toFixed(2) + '%';
+  if (typeof v === 'number' && f.includes('0.00')) return v.toFixed(2);
+  return String(v);
+}
+const raw = cell => cell.v && cell.v.formula ? '=' + cell.v.formula : (typeof cell.v === 'number' ? String(cell.v) : show(cell));
+function parse(text, c) {
+  if (text === '') return null;
+  if (c === M.skuCol || c === M.idCol) return text;            // SKUs and long IDs always stay text
+  if (text.startsWith('=') && text.length > 1) return { formula: text.slice(1) };
+  if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(text) && text.replace(/\D/g, '').length <= 15) return Number(text);
+  return text;
+}
+
+/* ---------- undo / redo ---------- */
+const snap = () => Object.assign({}, M, {
+  rows: M.rows.map(r => Object.assign({}, r, { cells: r.cells.map(c => Object.assign({}, c)) })),
+  cols: M.cols.slice(), merges: M.merges.map(m => Object.assign({}, m)),
+  images: M.images.map(i => ({ i: i.i, tl: Object.assign({}, i.tl), br: i.br && Object.assign({}, i.br) }))
+});
+function remember() { undoStack.push(snap()); if (undoStack.length > 40) undoStack.shift(); redoStack = []; M.dirty = true; }
+function undo(from, to) {
+  if (!from.length) return;
+  const done = new Map(M.rows.map(r => [r.uid, r.done]));      // keep highlighter ticks
+  to.push(snap()); M = from.pop(); M.dirty = true;
+  M.rows.forEach(r => { if (done.has(r.uid)) r.done = done.get(r.uid); });
+  render();
+}
+
+/* ---------- set one cell (a changed SKU gets its TikTok ID looked up again) ---------- */
+function setCell(r, c, text) {
+  const row = M.rows[r];
+  copied.delete(row.cells[c].k);
+  row.cells[c].v = parse(text, c);
+  if (c === M.skuCol && r >= M.hdr && lookupFn) {
+    const res = text.trim() ? lookupFn(text) : { id: '', conflict: null };
+    row.conflict = !!res.conflict; row.done = false;
+    row.cells[M.idCol].v = !text.trim() ? '' : M.mode === 'status'
+      ? (res.id ? 'Product already added' : res.conflict ? 'check manually' : 'need to add') : res.id;
+  }
+  if (c === M.idCol) row.conflict = false;
+  if (auction && c === M.skuCol && r >= M.hdr && bidCol() >= 0) {
+    const price = priceFor(text);
+    putBid(row, price);
+  }
+}
+
+/* ---------- insert / delete rows and columns ---------- */
+function shiftFormula(f, axis, at, delta) {          // at = 1-based row or column number
+  const re = /(?<![\w.!'])(\$?)([A-Z]{1,3})(\$?)(\d+)(?::(\$?)([A-Z]{1,3})(\$?)(\d+))?(?![\w(!])/g;
+  return f.split(/("[^"]*")/).map((part, i) => i % 2 ? part : part.replace(re, (all, d1, c1, d2, r1, d3, c2, d4, r2) => {
+    let a = axis === 'r' ? +r1 : colNum(c1), b = c2 ? (axis === 'r' ? +r2 : colNum(c2)) : null;
+    if (delta > 0) { if (a >= at) a++; if (b != null && b >= at) b++; }
+    else if (b == null) { if (a === at) return '#REF!'; if (a > at) a--; }
+    else { if (a > at) a--; if (b >= at) b--; if (b < a) return '#REF!'; }
+    const one = (dc, c, dr, r, n) => axis === 'r' ? dc + c + dr + n : dc + colName(n) + dr + r;
+    return one(d1, c1, d2, r1, a) + (b == null ? '' : ':' + one(d3, c2, d4, r2, b));
+  })).join('');
+}
+function shiftAll(axis, at, delta) {                 // at = 0-based index
+  M.rows.forEach(row => row.cells.forEach(cell => {
+    if (cell.v && cell.v.formula) cell.v = { formula: shiftFormula(cell.v.formula, axis, at + 1, delta), result: cell.v.result };
+  }));
+  const a = axis === 'r' ? 't' : 'l', b = axis === 'r' ? 'b' : 'r', n = at + 1;
+  M.merges = M.merges.filter(m => {
+    if (delta > 0) { if (m[a] >= n) m[a]++; if (m[b] >= n) m[b]++; }
+    else { if (m[a] > n) m[a]--; if (m[b] >= n) m[b]--; }
+    return m[b] >= m[a] && (m.b > m.t || m.r > m.l);
+  });
+  M.images = M.images.filter(im => {
+    if (delta < 0 && im.tl[axis] === at) return false;         // picture sits in the deleted row/column
+    [im.tl, im.br].forEach(p => { if (p && (delta > 0 ? p[axis] >= at : p[axis] > at)) p[axis] += delta; });
+    return true;
+  });
+}
+function insertRow(at) {
+  const row = newRow(M.cols.length), near = M.rows[at - 1 >= M.hdr ? at - 1 : at];
+  if (near) { row.height = near.height; row.cells.forEach((c, i) => { c.s = near.cells[i].s; c.dv = near.cells[i].dv; }); }
+  shiftAll('r', at, 1);
+  M.rows.splice(at, 0, row);
+  if (at < M.hdr) M.hdr++;
+}
+function deleteRow(at) {
+  shiftAll('r', at, -1);
+  M.rows.splice(at, 1);
+  if (at < M.hdr - 1) M.hdr--;
+  if (!M.rows.length) M.rows.push(newRow(M.cols.length));
+}
+function insertCol(at) {
+  shiftAll('c', at, 1);
+  M.cols.splice(at, 0, { width: 16, hidden: false });
+  M.rows.forEach(r => r.cells.splice(at, 0, { k: ++uid, v: null, s: (r.cells[at - 1] || r.cells[at] || {}).s || {}, dv: null }));
+  if (at <= M.skuCol) M.skuCol++;
+  if (at <= M.idCol) M.idCol++;
+}
+function deleteCol(at) {
+  shiftAll('c', at, -1);
+  M.cols.splice(at, 1);
+  M.rows.forEach(r => r.cells.splice(at, 1));
+  if (at < M.skuCol) M.skuCol--;
+  if (at < M.idCol) M.idCol--;
+}
+function action(name) {
+  if (!M) return;
+  commit();
+  if (name === 'copyCol') return copyColumns();
+  if (name === 'pasteCol') return pasteColumns(false);
+  if (name === 'insertCopied') return pasteColumns(true);
+  if (name === 'clearMarks') { copied.clear(); return render(); }
+  if (name === 'hideCol') return hideColumns();
+  if (name === 'unhideAll') {
+    if (!M.cols.some(c => c.hidden)) return;
+    remember();
+    M.cols = M.cols.map(c => c.hidden ? Object.assign({}, c, { hidden: false }) : c);
+    return render();
+  }
+  if (name === 'undo') return undo(undoStack, redoStack);
+  if (name === 'redo') return undo(redoStack, undoStack);
+  const r1 = Math.min(sel.r, sel.r2), r2 = Math.max(sel.r, sel.r2), c1 = Math.min(sel.c, sel.c2), c2 = Math.max(sel.c, sel.c2);
+  if (name === 'delRow' && M.hdr && r1 <= M.hdr - 1 && r2 >= M.hdr - 1) return alert('The header row cannot be deleted.');
+  if (name === 'delCol' && [M.skuCol, M.idCol].some(c => c >= c1 && c <= c2)) return alert('The SKU column and the TikTok ID column cannot be deleted.');
+  remember();
+  if (name === 'rowAbove') { insertRow(r1); sel.r = sel.r2 = r1; }
+  if (name === 'rowBelow') { insertRow(r2 + 1); sel.r = sel.r2 = r2 + 1; }
+  if (name === 'delRow') for (let r = r2; r >= r1; r--) deleteRow(r);
+  if (name === 'colLeft') { insertCol(c1); sel.c = sel.c2 = c1; }
+  if (name === 'colRight') { insertCol(c2 + 1); sel.c = sel.c2 = c2 + 1; }
+  if (name === 'delCol') for (let c = c2; c >= c1; c--) deleteCol(c);
+  render();
+}
+
+/* ---------- drawing ---------- */
+const td = (r, c) => { const t = $('grid').rows[r + 1]; return t ? t.cells[c + 1] : null; };
+function cellClass(row, r, c) {
+  let k = r === M.hdr - 1 ? 'hd' : '';
+  if (r >= M.hdr && c === M.skuCol) k = 'sku';
+  if (r >= M.hdr && c === M.idCol && show(row.cells[M.skuCol]) && (!show(row.cells[c]) || /need to add|check manually/.test(show(row.cells[c])))) k = 'miss';
+  if (r >= M.hdr && c === M.idCol && row.conflict) k = 'conf';
+  if (copied.has(row.cells[c].k)) k += ' copied';
+  if (M.cols[c].hidden) k += ' hc';
+  return k;
+}
+const rowClass = row => (row.done ? 'done ' : '') + (row.uid === curUid ? 'cur' : '');
+function render() {
+  const nR = M.rows.length, nC = M.cols.length;
+  sel.r = Math.min(sel.r, nR - 1); sel.r2 = Math.min(sel.r2, nR - 1);
+  sel.c = Math.min(sel.c, nC - 1); sel.c2 = Math.min(sel.c2, nC - 1);
+  const pics = new Set(M.images.map(i => Math.floor(i.tl.r) + ':' + Math.floor(i.tl.c)));
+  let h = '<tr><th class="corner" data-all="1"></th>' + M.cols.map((col, c) => `<th class="ch${col.hidden ? ' hc' : ''}" data-col="${c}">${colName(c + 1)}</th>`).join('') + '</tr>';
+  M.rows.forEach((row, r) => {
+    h += `<tr class="${rowClass(row)}"><th class="rh" data-row="${r}">${r + 1}</th>`;
+    for (let c = 0; c < nC; c++) {
+      const text = show(row.cells[c]);
+      h += `<td data-r="${r}" data-c="${c}" class="${cellClass(row, r, c)}">${pics.has(r + ':' + c) && !text ? '🖼' : esc(text)}</td>`;
+    }
+    h += '</tr>';
+  });
+  $('grid').innerHTML = h;
+  const hidden = M.cols.map((col, c) => col.hidden ? colName(c + 1) : '').filter(Boolean);
+  $('hiddenInfo').textContent = hidden.length ? 'Hidden: ' + hidden.join(', ') : '';
+  painted = [];
+  paint(); stats();
+}
+function paint() {
+  painted.forEach(e => e.classList.remove('sel', 'active'));
+  painted = [];
+  for (let r = Math.min(sel.r, sel.r2); r <= Math.max(sel.r, sel.r2); r++)
+    for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) {
+      const e = td(r, c); if (e) { e.classList.add('sel'); painted.push(e); }
+    }
+  const a = td(sel.r2, sel.c2);
+  if (a) a.classList.add('active');
+  $('cellRef').textContent = colName(sel.c2 + 1) + (sel.r2 + 1);
+  $('fx').value = raw(M.rows[sel.r2].cells[sel.c2]);
+}
+const dataRows = () => M.rows.filter((row, r) => r >= M.hdr && show(row.cells[M.skuCol]).trim());
+function stats() {
+  const rows = dataRows(), missing = [];
+  let conflicts = 0;
+  rows.forEach(row => {
+    const id = show(row.cells[M.idCol]);
+    if (row.conflict) conflicts++;
+    if (!id || /need to add|check manually/.test(id)) missing.push(`Row ${M.rows.indexOf(row) + 1}: ${show(row.cells[M.skuCol])}`);
+  });
+  $('metrics').innerHTML =
+    `<div class="metric"><b>${rows.length}</b><span>Products</span></div>` +
+    `<div class="metric"><b style="color:var(--ok)">${rows.length - missing.length}</b><span>TikTok IDs found</span></div>` +
+    `<div class="metric"><b style="color:var(--bad)">${missing.length}</b><span>Not found</span></div>` +
+    (conflicts ? `<div class="metric"><b style="color:#d97706">${conflicts}</b><span>Check manually (2+ IDs)</span></div>` : '');
+  $('unmatchedSection').innerHTML = missing.length
+    ? `<div class="unmatched-box"><b style="color:var(--bad);font-size:13px">⚠ Unmatched SKUs &amp; Row Numbers (Ready to copy):</b><textarea readonly>${esc(missing.join('\n'))}</textarea></div>` : '';
+  progress(rows);
+  insights();
+  markFound();
+}
+
+/* ---------- duplicates and letter-ending SKUs ---------- */
+function analyse() {
+  const skus = new Map(), ids = new Map(), letters = [];
+  const add = (map, key, item) => { if (!map.has(key)) map.set(key, []); map.get(key).push(item); };
+  M.rows.forEach((row, r) => {
+    if (r < M.hdr) return;
+    const sku = SkuMatch.norm(show(row.cells[M.skuCol])); if (!sku) return;
+    const id = show(row.cells[M.idCol]).trim(), item = { row: r + 1, sku, id: /^\d+$/.test(id) ? id : '' };
+    add(skus, sku, item);
+    if (item.id) add(ids, item.id, item);
+    if (/[A-Z]$/.test(sku.replace(/-\d{1,2}(\.\d{1,2})?$/, ''))) letters.push(item);
+  });
+  const repeated = map => [...map].filter(([, list]) => list.length > 1);
+  return { dupSku: repeated(skus), dupId: repeated(ids), letters };
+}
+function insights() {
+  const a = analyse();
+  const chip = (item, label) => `<button class="chip" data-jump="${item.row}">${esc(label)} <small>row ${item.row}</small></button>`;
+  const box = (title, count, body) => `<details><summary>${title}: <b>${count}</b></summary><div class="chips">${body || 'None'}</div></details>`;
+  const groups = (list, name) => list.map(([key, items]) =>
+    `<div class="grp"><b>${esc(key)}</b> × ${items.length} ${items.map(i => chip(i, name(i))).join('')}</div>`).join('');
+  const open = Array.from($('insights').querySelectorAll('details'), d => d.open);
+  $('insights').innerHTML =
+    box('🔁 Duplicated SKUs', a.dupSku.length, groups(a.dupSku, () => 'go to')) +
+    box('🆔 TikTok Product IDs used on more than one row', a.dupId.length, groups(a.dupId, i => i.sku)) +
+    box('🔤 SKUs ending with a letter', a.letters.length, a.letters.map(i => chip(i, i.sku)).join(''));
+  $('insights').querySelectorAll('details').forEach((d, i) => d.open = !!open[i]);
+}
+function jump(rowNumber) {
+  commit();
+  const r = rowNumber - 1;
+  setCurrent(M.rows[r], true);
+  $('gridWrap').scrollIntoView({ block: 'center' });
+}
+function addSummary(wb) {
+  const a = analyse(), old = wb.getWorksheet('SKU Summary');
+  if (old) wb.removeWorksheet(old.id);
+  const ws = wb.addWorksheet('SKU Summary');
+  ws.columns = [{ width: 34 }, { width: 24 }, { width: 24 }, { width: 10 }];
+  const bold = values => { ws.addRow(values).font = { bold: true }; };
+  bold(['Summary', 'Count']);
+  ws.addRow(['Duplicated SKUs', a.dupSku.length]);
+  ws.addRow(['TikTok IDs on more than one row', a.dupId.length]);
+  ws.addRow(['SKUs ending with a letter', a.letters.length]);
+  [['Duplicated SKUs', a.dupSku.flatMap(g => g[1])], ['Repeated TikTok Product IDs', a.dupId.flatMap(g => g[1])], ['SKUs ending with a letter', a.letters]]
+    .forEach(([title, items]) => {
+      ws.addRow([]);
+      bold([title, 'SKU', 'TikTok Product ID', 'Row']);
+      items.forEach(i => ws.addRow(['', i.sku, i.id, i.row]));
+    });
+}
+
+/* ---------- search inside the sheet ---------- */
+let hits = [], hitAt = -1;
+function markFound() {
+  const q = SkuMatch.norm($('find').value), exact = $('findExact').checked, before = hits[hitAt];
+  $('grid').querySelectorAll('td.found').forEach(e => e.classList.remove('found'));
+  hits = [];
+  if (q && M) M.rows.forEach((row, r) => row.cells.forEach((cell, c) => {
+    const text = SkuMatch.norm(show(cell));
+    if (exact ? text === q : text.includes(q)) { hits.push({ r, c }); const t = td(r, c); if (t) t.classList.add('found'); }
+  }));
+  hitAt = before ? hits.findIndex(h => h.r === before.r && h.c === before.c) : -1;
+  $('findInfo').textContent = !q ? '' : !hits.length ? 'Not found' : hitAt < 0 ? `${hits.length} match(es)` : `${hitAt + 1} of ${hits.length}`;
+}
+function goFind(step) {
+  if (!M) return;
+  commit(); markFound();
+  if (!hits.length) return;
+  hitAt = hitAt < 0 ? (step > 0 ? 0 : hits.length - 1) : (hitAt + step + hits.length) % hits.length;
+  const { r, c } = hits[hitAt];
+  sel = { r, c, r2: r, c2: c };
+  paint(); td(r, c).scrollIntoView({ block: 'center', inline: 'center' });
+  $('findInfo').textContent = `${hitAt + 1} of ${hits.length} · row ${r + 1}`;
+}
+function clearFind() { $('find').value = ''; hits = []; hitAt = -1; markFound(); }
+
+/* ---------- SKU highlighter ---------- */
+function progress(rows) {
+  rows = rows || dataRows();
+  const done = rows.filter(r => r.done).length, cur = M.rows.find(r => r.uid === curUid);
+  $('hlNow').textContent = cur ? show(cur.cells[M.skuCol]) || '(empty row)' : '— press Start or click a SKU —';
+  $('hlId').textContent = cur ? show(cur.cells[M.idCol]) || 'no TikTok ID' : '';
+  $('hlProg').textContent = `${done} of ${rows.length} done · ${rows.length - done} left`;
+  $('hlBar').style.width = rows.length ? (done / rows.length * 100) + '%' : '0';
+}
+function copy(text) {
+  const fallback = () => {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove(); $('grid').parentElement.focus({ preventScroll: true });
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(fallback); else fallback();
+}
+function markCopied(r1, r2, c1, c2) {
+  for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
+    const cell = M.rows[r].cells[c];
+    if (!show(cell)) continue;
+    copied.add(cell.k);
+    const e = td(r, c); if (e) e.classList.add('copied');
+  }
+}
+function copyCurrent() {
+  const cur = M.rows.find(r => r.uid === curUid); if (!cur) return;
+  const text = show(cur.cells[$('hlWhat').value === 'id' ? M.idCol : M.skuCol]);
+  if (text) { copy(text); const r = M.rows.indexOf(cur), c = $('hlWhat').value === 'id' ? M.idCol : M.skuCol; markCopied(r, r, c, c); }
+  $('hlCopied').textContent = text ? '📋 Copied: ' + text : 'Nothing to copy on this row';
+}
+function setCurrent(row, scroll) {
+  curUid = row ? row.uid : null;
+  Array.from($('grid').rows).forEach((tr, i) => { if (i) tr.className = rowClass(M.rows[i - 1]); });
+  if (row && scroll) {
+    const r = M.rows.indexOf(row);
+    sel = { r, c: M.skuCol, r2: r, c2: M.skuCol };
+    paint(); td(r, M.skuCol).scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+  progress();
+}
+function nextSku() {
+  if (!M) return;
+  commit();
+  const rows = dataRows(), cur = rows.find(r => r.uid === curUid);
+  if (cur) cur.done = true;
+  const start = cur ? rows.indexOf(cur) + 1 : 0;
+  const next = rows.slice(start).concat(rows.slice(0, start)).find(r => !r.done);
+  setCurrent(next || null, true);
+  if (next) copyCurrent();
+  else { $('hlNow').textContent = '🎉 All SKUs done'; $('hlCopied').textContent = ''; }
+}
+function prevSku() {
+  if (!M) return;
+  commit();
+  const rows = dataRows(), i = rows.findIndex(r => r.uid === curUid);
+  const prev = rows[i > 0 ? i - 1 : rows.length - 1];
+  if (!prev) return;
+  prev.done = false;
+  setCurrent(prev, true); copyCurrent();
+}
+
+/* ---------- editing ---------- */
+function commit(cancel) {
+  if (!editing) return;
+  const { r, c, input } = editing;
+  editing = null;
+  const value = input.value, changed = !cancel && value !== raw(M.rows[r].cells[c]);
+  if (changed) { remember(); setCell(r, c, value); }
+  refreshRow(r);
+}
+function refreshRow(r) {
+  const row = M.rows[r];
+  row.cells.forEach((cell, c) => { const e = td(r, c); if (e) { e.textContent = show(cell); e.className = cellClass(row, r, c); } });
+  paint(); stats();
+}
+function startEdit(initial) {
+  commit();
+  const r = sel.r2, c = sel.c2, e = td(r, c); if (!e) return;
+  const input = document.createElement('input');
+  input.className = 'cellInput';
+  input.value = initial != null ? initial : raw(M.rows[r].cells[c]);
+  e.textContent = ''; e.appendChild(input);
+  editing = { r, c, input, typed: initial != null };
+  input.focus();
+  input.onblur = () => { if (editing && editing.input === input) commit(); };
+}
+function move(dr, dc, extend) {
+  sel.r2 = Math.max(0, Math.min(M.rows.length - 1, sel.r2 + dr));
+  let c = sel.c2 + dc;
+  while (dc && M.cols[c] && M.cols[c].hidden) c += dc;
+  if (M.cols[c]) sel.c2 = c;
+  if (!extend) { sel.r = sel.r2; sel.c = sel.c2; }
+  paint();
+  td(sel.r2, sel.c2).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function clearSelection() {
+  remember();
+  for (let r = Math.min(sel.r, sel.r2); r <= Math.max(sel.r, sel.r2); r++) {
+    for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) setCell(r, c, '');
+    refreshRow(r);
+  }
+}
+function selectionText() {
+  const out = [];
+  for (let r = Math.min(sel.r, sel.r2); r <= Math.max(sel.r, sel.r2); r++) {
+    const line = [];
+    for (let c = Math.min(sel.c, sel.c2); c <= Math.max(sel.c, sel.c2); c++) line.push(show(M.rows[r].cells[c]));
+    out.push(line.join('\t'));
+  }
+  return out.join('\n');
+}
+function pasteText(text) {
+  const lines = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+  const r0 = Math.min(sel.r, sel.r2), c0 = Math.min(sel.c, sel.c2);
+  remember();
+  lines.forEach((line, i) => {
+    while (r0 + i >= M.rows.length) insertRow(M.rows.length);
+    line.forEach((v, j) => { while (c0 + j >= M.cols.length) insertCol(M.cols.length); setCell(r0 + i, c0 + j, v.trim()); });
+  });
+  sel = { r: r0, c: c0, r2: r0 + lines.length - 1, c2: c0 + Math.max(...lines.map(l => l.length)) - 1 };
+  render();
+}
+
+function init() {
+  const wrap = $('gridWrap');
+  wrap.addEventListener('mousedown', e => {
+    if (e.target.classList.contains('cellInput')) return;
+    const t = e.target.closest('td,th'); if (!t || !M) return;
+    e.preventDefault(); commit(); wrap.focus({ preventScroll: true });
+    const lastR = M.rows.length - 1, lastC = M.cols.length - 1;
+    if (t.dataset.all) sel = { r: 0, c: 0, r2: lastR, c2: lastC };
+    else if (t.dataset.col != null) { const c = +t.dataset.col; sel = { r: lastR, c: e.shiftKey ? sel.c : c, r2: 0, c2: c }; }
+    else if (t.dataset.row != null) { const r = +t.dataset.row; sel = { r: e.shiftKey ? sel.r : r, c: lastC, r2: r, c2: 0 }; }
+    else {
+      const r = +t.dataset.r, c = +t.dataset.c;
+      sel = e.shiftKey ? Object.assign({}, sel, { r2: r, c2: c }) : { r, c, r2: r, c2: c };
+      if (!e.shiftKey && c === M.skuCol && r >= M.hdr) setCurrent(M.rows[r], false);
+      if (!e.shiftKey && r >= M.hdr && (c === M.skuCol || c === M.idCol) && cellHook)
+        cellHook(show(M.rows[r].cells[M.skuCol]), c === M.idCol ? show(M.rows[r].cells[c]) : '');
+    }
+    paint();
+  });
+  wrap.addEventListener('dblclick', e => { if (e.target.closest('td[data-r]') && !editing) startEdit(); });
+  wrap.addEventListener('keydown', e => {
+    if (!M || e.altKey) return;
+    if (editing) {
+      const k = e.key, arrows = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      let step = null;
+      if (k === 'Enter') step = [e.shiftKey ? -1 : 1, 0];
+      else if (k === 'Tab') step = [0, e.shiftKey ? -1 : 1];
+      else if (editing.typed && arrows[k]) step = arrows[k];
+      if (k === 'Escape') { commit(true); wrap.focus(); }
+      else if (step) {
+        e.preventDefault(); const { r, c } = editing; commit(); wrap.focus({ preventScroll: true });
+        if (auction && k === 'Enter' && c === M.skuCol && r >= M.hdr && show(M.rows[r].cells[c])) gotoBid(M.rows[r]);
+        else move(step[0], step[1]);
+      }
+      return;
+    }
+    const ctrl = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+    if (ctrl && key === 'z') { e.preventDefault(); return action(e.shiftKey ? 'redo' : 'undo'); }
+    if (ctrl && key === 'y') { e.preventDefault(); return action('redo'); }
+    if (ctrl) return;
+    if (auction && e.key === 'Enter' && sel.c2 === M.skuCol && sel.r2 >= M.hdr) { e.preventDefault(); return gotoBid(M.rows[sel.r2]); }
+    const nav = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Enter: [1, 0], Tab: [0, e.shiftKey ? -1 : 1] }[e.key];
+    if (nav) { e.preventDefault(); move(nav[0], nav[1], e.shiftKey && e.key.startsWith('Arrow')); }
+    else if (e.key === 'F2') { e.preventDefault(); startEdit(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); clearSelection(); }
+    else if (e.key.length === 1) { e.preventDefault(); startEdit(e.key); }
+  });
+  wrap.addEventListener('copy', e => {
+    if (!M) return;
+    if (editing) return markCopied(editing.r, editing.r, editing.c, editing.c);
+    e.preventDefault(); e.clipboardData.setData('text/plain', selectionText());
+    markCopied(Math.min(sel.r, sel.r2), Math.max(sel.r, sel.r2), Math.min(sel.c, sel.c2), Math.max(sel.c, sel.c2));
+  });
+  $('fx').addEventListener('copy', () => { if (M) markCopied(sel.r2, sel.r2, sel.c2, sel.c2); });
+  wrap.addEventListener('paste', e => { if (editing || !M) return; e.preventDefault(); pasteText(e.clipboardData.getData('text/plain')); });
+  const fxSave = () => {
+    if (!M || $('fx').value === raw(M.rows[sel.r2].cells[sel.c2])) return;
+    remember(); setCell(sel.r2, sel.c2, $('fx').value); refreshRow(sel.r2);
+  };
+  $('fx').addEventListener('change', fxSave);
+  $('fx').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fxSave(); wrap.focus(); move(1, 0); } });
+  $('bidSku').addEventListener('paste', () => setTimeout(fillBids));
+  $('bidSku').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fillBids(); } });
+  document.querySelectorAll('#toolbar [data-act], #colbar [data-act]').forEach(b => b.onclick = () => action(b.dataset.act));
+  $('insights').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b && M) jump(+b.dataset.jump); });
+  $('find').addEventListener('input', () => { hitAt = -1; hits = []; goFind(1); });
+  $('findExact').addEventListener('change', () => { hitAt = -1; hits = []; goFind(1); });
+  $('find').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); goFind(e.shiftKey ? -1 : 1); }
+    if (e.key === 'Escape') clearFind();
+  });
+  $('findNext').onclick = () => goFind(1);
+  $('findPrev').onclick = () => goFind(-1);
+  $('findClear').onclick = () => { clearFind(); $('find').focus(); };
+  document.addEventListener('keydown', e => {          // Ctrl+F opens the sheet search on this page
+    if (M && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && !$('page-mapper').classList.contains('hidden')) {
+      e.preventDefault(); $('find').focus(); $('find').select();
+    }
+  });
+  $('hlNext').onclick = nextSku;
+  $('hlPrev').onclick = prevSku;
+  $('hlCopy').onclick = copyCurrent;
+  $('hlReset').onclick = () => { if (!M) return; M.rows.forEach(r => r.done = false); curUid = null; $('hlCopied').textContent = ''; setCurrent(null); };
+  document.addEventListener('keydown', e => {
+    if (!M || !e.altKey || $('page-mapper').classList.contains('hidden')) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); nextSku(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); prevSku(); }
+  });
+}
+
+/* ---------- hide columns ---------- */
+function hideColumns() {
+  const c1 = Math.min(sel.c, sel.c2), c2 = Math.max(sel.c, sel.c2);
+  if (M.cols.every((col, c) => col.hidden || (c >= c1 && c <= c2))) return alert('At least one column must stay visible.');
+  remember();
+  for (let c = c1; c <= c2; c++) M.cols[c] = Object.assign({}, M.cols[c], { hidden: true });
+  let next = M.cols.findIndex((col, c) => c > c2 && !col.hidden);
+  if (next < 0) next = M.cols.findIndex(col => !col.hidden);
+  sel = { r: sel.r2, c: next, r2: sel.r2, c2: next };
+  render();
+}
+
+/* ---------- copy a column and paste it somewhere else ---------- */
+function copyColumns() {
+  commit();
+  const c1 = Math.min(sel.c, sel.c2), c2 = Math.max(sel.c, sel.c2), data = new Map();
+  M.rows.forEach((row, r) => {
+    if (r < M.hdr - 1) return;                              // title rows above the header are not copied
+    data.set(row.uid, row.cells.slice(c1, c2 + 1).map(cell => ({
+      v: cell.v && (cell.v.formula || cell.v.sharedFormula) ? (cell.v.result ?? null) : cell.v, s: cell.s, dv: cell.dv, text: show(cell) })));
+  });
+  colClip = { data, widths: M.cols.slice(c1, c2 + 1).map(c => c.width) };
+  copy([...data.values()].map(cells => cells.map(c => c.text).join('\t')).join('\n'));
+  const name = c1 === c2 ? colName(c1 + 1) : colName(c1 + 1) + '–' + colName(c2 + 1);
+  $('colInfo').textContent = `Copied column ${name}. Now click the destination column and paste.`;
+}
+function pasteColumns(asNew) {
+  commit();
+  if (!colClip) return alert('Copy a column first.');
+  const at = Math.min(sel.c, sel.c2), n = colClip.widths.length;
+  if (!asNew && [M.skuCol, M.idCol].some(c => c >= at && c < at + n))
+    return alert('That would overwrite the SKU or TikTok ID column. Use "Paste as new column" instead.');
+  remember();
+  for (let i = 0; i < n; i++) {
+    if (asNew) insertCol(at + i); else while (at + i >= M.cols.length) insertCol(M.cols.length);
+  }
+  M.cols.forEach((col, i) => { if (i >= at && i < at + n) M.cols[i] = { width: colClip.widths[i - at], hidden: false, bid: !asNew && col.bid }; });
+  M.rows.forEach((row, r) => {
+    if (r < M.hdr - 1) return;
+    const from = colClip.data.get(row.uid);
+    for (let i = 0; i < n; i++) {
+      const src = from && from[i], cell = row.cells[at + i];
+      copied.delete(cell.k);
+      cell.v = src ? src.v : null;
+      if (src) { cell.s = src.s; cell.dv = src.dv; }
+    }
+  });
+  sel = { r: M.rows.length - 1, c: at, r2: 0, c2: at + n - 1 };
+  render();
+}
+
+/* ---------- auction: SKU -> Bid Price at the end of its row ---------- */
+const bidCol = () => M.cols.findIndex(c => c.bid);
+function ensureBid() {
+  if (bidCol() >= 0) return;
+  if (M.hdr) {
+    const found = M.rows[M.hdr - 1].cells.findIndex(c => /^(auction )?(starting )?bid( price)?$/i.test(show(c).trim()));
+    if (found >= 0) { M.cols[found] = Object.assign({}, M.cols[found], { bid: true }); return; }
+  }
+  const at = M.cols.length;
+  insertCol(at);
+  M.cols[at] = { width: 16, hidden: false, bid: true, added: true };
+  if (M.hdr) M.rows[M.hdr - 1].cells[at].v = 'Bid Price';
+  render();
+}
+function setAuction(on) {
+  auction = on;
+  if (!M) return;
+  commit();
+  if (on) return ensureBid();
+  const c = bidCol();                                        // drop our own column again if nothing was typed in it
+  if (c >= 0 && M.cols[c].added && M.rows.every((row, r) => r < M.hdr || !show(row.cells[c]))) { deleteCol(c); render(); }
+}
+function gotoBid(row) {
+  ensureBid();
+  const r = M.rows.indexOf(row), c = bidCol();
+  setCurrent(row, false);
+  sel = { r, c, r2: r, c2: c };
+  paint(); td(r, c).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function snapshotSource() {
+  const names = M.cols.map((_, c) => (M.hdr ? show(M.rows[M.hdr - 1].cells[c]).trim() : '') || 'Column ' + colName(c + 1));
+  sourceNames = names;
+  source = new Map();
+  dataRows().forEach(row => {
+    const key = SkuMatch.norm(show(row.cells[M.skuCol]));
+    if (!source.has(key)) source.set(key, row.cells.map(cell => {
+      const v = cell.v && typeof cell.v === 'object' && 'result' in cell.v ? cell.v.result : cell.v;
+      return typeof v === 'number' ? v : parseFloat(show(cell).replace(/[$,\s]/g, ''));
+    }));
+  });
+  const first = re => names.findIndex(n => re.test(n));
+  let pick = first(/bid/i);
+  if (pick < 0) pick = first(/auction.*price/i);
+  const cost = pick < 0 ? first(/^cost\b/i) : -1;
+  if (cost >= 0) pick = cost;
+  $('bidSrc').innerHTML = '<option value="">— choose a column —</option>' +
+    names.map((n, i) => `<option value="${i}">${colName(i + 1)} – ${esc(n)}</option>`).join('');
+  $('bidSrc').value = pick < 0 ? '' : String(pick);
+  $('bidAdd').checked = cost >= 0;
+}
+function priceFor(sku) {
+  const q = SkuMatch.norm(sku), size = /-\d{1,2}(?:\.\d{1,2})?$/;
+  if (!q || $('bidSrc').value === '') return null;
+  let found = source.get(q);
+  if (!found) {                                             // size not listed: use it only if all sizes agree on the price
+    const same = [...source].filter(([k]) => k.replace(size, '') === q.replace(size, '')).map(([, v]) => v);
+    if (new Set(same.map(v => v[+$('bidSrc').value])).size === 1) found = same[0];
+  }
+  const v = found ? found[+$('bidSrc').value] : NaN;
+  return isNaN(v) || v == null ? null : Math.round((v + ($('bidAdd').checked ? 10 : 0) + 1e-9) * 100) / 100;
+}
+function putBid(row, price) {
+  const cell = row.cells[bidCol()];
+  copied.delete(cell.k);
+  cell.v = price;
+  cell.s = Object.assign({}, cell.s, { numFmt: '#,##0.00' });
+}
+function fillBids() {
+  if (!M) return;
+  commit();
+  const list = $('bidSku').value.split(/[\n\t,;]+/).map(x => x.trim()).filter(Boolean);
+  if (!list.length) return;
+  if ($('bidSrc').value === '') { $('bidInfo').innerHTML = '<b style="color:#dc2626">Choose the column to take the Bid Price from.</b>'; return; }
+  ensureBid();
+  remember();
+  const size = /-\d{1,2}(?:\.\d{1,2})?$/, key = row => SkuMatch.norm(show(row.cells[M.skuCol]));
+  const done = [], problems = [];
+  let first = null;
+  list.forEach(sku => {
+    const q = SkuMatch.norm(sku);
+    let rows = dataRows().filter(row => key(row) === q);
+    if (!rows.length) rows = dataRows().filter(row => key(row).replace(size, '') === q.replace(size, ''));
+    if (!rows.length) return problems.push(`${sku}: not in the sheet`);
+    rows.forEach(row => {
+      const price = priceFor(show(row.cells[M.skuCol]));
+      if (price == null) return problems.push(`${show(row.cells[M.skuCol])}: no price in the first sheet`);
+      putBid(row, price);
+      first = first || row;
+      done.push(`Row ${M.rows.indexOf(row) + 1}: ${show(row.cells[M.skuCol])} → $${price.toFixed(2)}`);
+    });
+  });
+  render();
+  if (first) gotoBid(first);
+  $('bidInfo').innerHTML = (done.length ? `<b style="color:#16a34a">✔ ${done.slice(0, 8).map(esc).join('<br>✔ ')}${done.length > 8 ? `<br>…and ${done.length - 8} more` : ''}</b>` : '') +
+    (problems.length ? `<div style="color:#dc2626">${problems.map(esc).join('<br>')}</div>` : '');
+  $('bidSku').value = '';
+  $('bidSku').focus({ preventScroll: true });
+}
+
+/* ---------- write the edited sheet back (keeps styles and pictures) ---------- */
+async function toBuffer(baseBuf, keepTicks, withSummary) {
+  commit();
+  const ticks = keepTicks && M.rows.some(r => r.done);
+  if (!M.dirty && !ticks && !withSummary && !M.cols.some(c => c.added)) return baseBuf;
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(baseBuf);
+  const ws = wb.worksheets[0];
+  (ws.model.merges || []).slice().forEach(a => ws.unMergeCells(a));
+  const oldR = ws.rowCount, oldC = ws.columnCount;
+  ws.dataValidations.model = {};
+  for (let r = 1; r <= Math.max(oldR, M.rows.length); r++) {
+    const row = M.rows[r - 1], R = ws.getRow(r);
+    R.height = row ? row.height : undefined; R.hidden = row ? row.hidden : false;
+    for (let c = 1; c <= Math.max(oldC, M.cols.length); c++) {
+      const src = row && row.cells[c - 1], cell = R.getCell(c);
+      cell.value = src ? src.v : null;
+      cell.style = src ? Object.assign({}, src.s) : {};
+      if (src && src.dv) cell.dataValidation = src.dv;
+      if (ticks && row && row.done && c - 1 === M.skuCol) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFC6EFCE' } };
+    }
+  }
+  for (let c = 1; c <= Math.max(oldC, M.cols.length); c++) {
+    const col = M.cols[c - 1];
+    ws.getColumn(c).width = col ? col.width : undefined;
+    ws.getColumn(c).hidden = col ? col.hidden : false;
+  }
+  M.merges.forEach(m => { try { ws.mergeCells(m.t, m.l, m.b, m.r); } catch (e) { console.warn('merge skipped', e); } });
+  const pics = ws.getImages();
+  const kept = M.images.map(info => {
+    const im = pics[info.i]; if (!im) return null;
+    im.range.tl.nativeRow = info.tl.r; im.range.tl.nativeCol = info.tl.c;
+    if (info.br && im.range.br) { im.range.br.nativeRow = info.br.r; im.range.br.nativeCol = info.br.c; }
+    return im;
+  }).filter(Boolean);
+  ws._media = ws._media.filter(m => m.type !== 'image').concat(kept);
+  wb.calcProperties.fullCalcOnLoad = true;
+  if (withSummary) addSummary(wb);
+  return await wb.xlsx.writeBuffer();
+}
+
+init();
+return {
+  load(ws, info, finder) {
+    editing = null; undoStack = []; redoStack = []; curUid = null; lookupFn = finder;
+    sel = { r: info.hdr, c: info.skuCol - 1, r2: info.hdr, c2: info.skuCol - 1 };
+    M = fromSheet(ws, info);
+    copied = new Set(); colClip = null;
+    $('bidSku').value = ''; $('bidInfo').textContent = '';
+    $('hlCopied').textContent = '';
+    $('find').value = ''; hits = []; hitAt = -1;
+    render();
+    snapshotSource();
+    if (auction) ensureBid();
+  },
+  clear() { M = null; editing = null; },
+  hasEdits: () => !!M && (M.dirty || M.rows.some(r => r.done)),
+  toBuffer,
+  setAuction,
+  copy,
+  onCell(fn) { cellHook = fn; },
+  data: () => M && { hdr: M.hdr, skuCol: M.skuCol, idCol: M.idCol, rows: M.rows.map(r => r.cells.map(show)) },
+  goTo(rowNumber) { jump(rowNumber); },
+  markVariants(rowNumbers) {
+    $('grid').querySelectorAll('td.variant').forEach(e => e.classList.remove('variant'));
+    if (M) rowNumbers.forEach(n => { const e = td(n - 1, M.skuCol); if (e) e.classList.add('variant'); });
+  },
+  shiftFormula
+};
+})();
+</script>
+
 <!-- ======================= ID MAPPER LOGIC ======================= -->
 <script>
 (function(){
@@ -791,16 +1719,6 @@ function lastFilledCol(row) {
   let last = 0;
   row.eachCell({ includeEmpty: false }, (cell, c) => { if (txt(cell) !== '') last = Math.max(last, c); });
   return last;
-}
-const stripLetter = s => s.replace(/([0-9])[A-Z]$/, '$1');
-const baseSku = s => $('stripSize').checked
-  ? String(s).toUpperCase().trim().split('-')[0].trim()
-  : String(s).toUpperCase().trim();
-function resolve(map, key) {
-  // A lettered variant (PW734A / PW734B) only gets the ID if TikTok has that exact variant.
-  // A plain SKU (PW734) still matches via the letter-stripped entry added to the map.
-  key = baseSku(key);
-  return map.get(key);
 }
 function msg(kind, html) {
   const d = document.createElement('div'); d.className = 'msg ' + kind; d.innerHTML = html; $('msgs').appendChild(d);
@@ -904,19 +1822,128 @@ function renderPreview(n) {
   const box = $('pv' + n);
   const ws = wb && wb.worksheets[0];
   if (!ws) { box.innerHTML = ''; return; }
-  const cols = Math.min(ws.columnCount, 12), rows = Math.min(ws.rowCount, 8);
-  let h = '<tr><th></th>';
-  for (let c = 1; c <= cols; c++) h += `<th>${colName(c)}</th>`;
-  h += '</tr>';
-  for (let r = 1; r <= rows; r++) {
-    h += `<tr><th>${r}</th>`;
-    for (let c = 1; c <= cols; c++) h += `<td>${esc(txt(ws.getRow(r).getCell(c)))}</td>`;
+  box.innerHTML = `<h2>${n === 1 ? '1. Your Playbook sheet' : '2. TikTok export sheet'} (letters = columns, numbers = rows)</h2>
+    <div class="findbar">
+      <input type="search" placeholder="🔍 Search SKU or ID in ${n === 1 ? 'your Playbook sheet' : 'the TikTok export'}" autocomplete="off">
+      <label><input type="checkbox"> Exact match only</label>
+      <b></b>
+    </div>
+    <div class="tablewrap inprev" style="max-height:360px"><table></table></div>`;
+  const input = box.querySelector('input[type=search]'), exact = box.querySelector('input[type=checkbox]');
+  const info = box.querySelector('.findbar b'), wrap = box.querySelector('.tablewrap'), table = box.querySelector('table');
+  const cols = Math.min(ws.columnCount, 60);
+  const read = r => Array.from({ length: cols }, (_, i) => txt(ws.getRow(r).getCell(i + 1)));
+  const draw = () => {
+    const q = SkuMatch.norm(input.value);
+    const hit = t => { const v = SkuMatch.norm(t); return !!q && (exact.checked ? v === q : v.includes(q)); };
+    const hdr = n === 1 && $('noHdr1').checked ? 0 : (+$('hr' + n).value || 1);
+    let rows = [], total = 0, cells = 0;
+    if (!q) for (let r = 1; r <= Math.min(ws.rowCount, 8); r++) rows.push(r);
+    else {
+      for (let r = hdr + 1; r <= ws.rowCount; r++) {
+        const found = read(r).filter(hit).length;
+        if (!found) continue;
+        total++; cells += found;
+        if (rows.length < 200) rows.push(r);
+      }
+      if (hdr && rows.length) rows.unshift(hdr);
+    }
+    let h = '<tr><th></th>';
+    for (let c = 1; c <= cols; c++) h += `<th>${colName(c)}</th>`;
     h += '</tr>';
-  }
-  box.innerHTML = `<h2>${n === 1 ? '1. Your Playbook sheet' : '2. TikTok export sheet'} — first rows (letters = columns, numbers = rows)</h2>` +
-    `<div class="tablewrap" style="max-height:none"><table>${h}</table></div>`;
+    rows.forEach(r => {
+      h += `<tr><th>${r}</th>` + read(r).map((t, i) => `<td data-r="${r}" data-c="${i + 1}" class="${r !== hdr && hit(t) ? 'found' : ''}${pvMarks.has(n + ':' + r + ':' + (i + 1)) ? ' copied' : ''}">${esc(t)}</td>`).join('') + '</tr>';
+    });
+    table.innerHTML = h;
+    info.textContent = !q ? `Showing first rows of ${ws.rowCount}` : !total ? 'Not found' :
+      `${total} row(s), ${cells} match(es)` + (total > 200 ? ' — showing first 200' : '');
+    wrap.scrollTop = 0;
+    const first = table.querySelector('td.found');
+    wrap.scrollLeft = first ? Math.max(0, first.offsetLeft - 60) : 0;
+  };
+  input.oninput = draw;
+  exact.onchange = draw;
+  table.onclick = e => {
+    const cell = e.target.closest('td'); if (!cell || String(getSelection())) return;
+    const r = +cell.dataset.r, c = +cell.dataset.c;
+    const skuAt = +$(n === 1 ? 'sel1' : 'sel2a').value, idAt = n === 2 ? +$('sel2b').value : 0;
+    const hdr = n === 1 && $('noHdr1').checked ? 0 : (+$('hr' + n).value || 1);
+    if (r > hdr && (c === skuAt || c === idAt)) showCheck(txt(ws.getRow(r).getCell(skuAt)), c === idAt ? cell.textContent : '');
+  };
+  draw();
 }
+const pvMarks = new Set();
+[1, 2].forEach(n => document.addEventListener('copy', () => {
+  const s = getSelection(); if (!s.rangeCount || !String(s)) return;
+  $('pv' + n).querySelectorAll('td').forEach(cell => {
+    if (!cell.textContent || !s.containsNode(cell, true)) return;
+    pvMarks.add(n + ':' + cell.dataset.r + ':' + cell.dataset.c); cell.classList.add('copied');
+  });
+}));
+$('colbar').querySelector('[data-act="clearMarks"]').addEventListener('click', () => {
+  pvMarks.clear(); document.querySelectorAll('#page-mapper .inprev td.copied').forEach(e => e.classList.remove('copied'));
+});
+
+// variations: TT019, TT019-18, TT019-20, TT019-A are listed together (each shown with its own ID)
+const baseSku = s => SkuMatch.norm(s).replace(/-(\d{1,2}(\.\d{1,2})?|[A-Z]{1,2})$/, '');
+function sheetRows(n) {
+  const wb = n === 1 ? wb1c : wb2c; if (!wb) return null;
+  const ws = wb.worksheets[0];
+  const hdr = n === 1 && $('noHdr1').checked ? 0 : (+$('hr' + n).value || 1);
+  const skuAt = +$(n === 1 ? 'sel1' : 'sel2a').value - 1, idAt = n === 2 ? +$('sel2b').value - 1 : -1;
+  const rows = [];
+  for (let r = 1; r <= ws.rowCount; r++) rows.push(Array.from({ length: ws.columnCount }, (_, i) => txt(ws.getRow(r).getCell(i + 1))));
+  return { hdr, skuCol: skuAt, idCol: idAt, rows };
+}
+function showCheck(sku, id) {
+  if (!$('checkOnClick').checked || (!sku && !id)) return;
+  const sheets = [['1. Playbook sheet', sheetRows(1)], ['2. TikTok export', sheetRows(2)], ['3. Generated sheet', SheetEditor.data()]];
+  const isId = /^\d{10,}$/.test(id.trim()), bases = new Set();
+  if (sku) bases.add(baseSku(sku));
+  if (isId) sheets.forEach(([, d]) => { if (d && d.idCol >= 0) d.rows.forEach((row, i) => {
+    if (i >= d.hdr && row[d.idCol].trim() === id.trim() && row[d.skuCol]) bases.add(baseSku(row[d.skuCol]));
+  }); });
+  const copyText = [];
+  let html = `<div style="display:flex;justify-content:space-between;gap:8px"><b>🔎 ${esc(isId ? id : sku)} and its variations</b><button data-close="1">✕</button></div>`;
+  sheets.forEach(([title, d], k) => {
+    if (!d) { html += `<h3>${title}: not loaded yet</h3>`; return; }
+    const found = [];
+    d.rows.forEach((row, i) => {
+      if (i < d.hdr) return;
+      const s = row[d.skuCol] || '', rowId = d.idCol >= 0 ? row[d.idCol] || '' : '';
+      if ((s && bases.has(baseSku(s))) || (isId && rowId.trim() === id.trim())) found.push({ n: i + 1, sku: s, id: rowId, row });
+    });
+    if (k === 2) SheetEditor.markVariants(found.map(f => f.n));
+    // tab-separated text pastes straight into Excel cells; the header row keeps the columns clear
+    const lines = (d.hdr ? [d.rows[d.hdr - 1]] : []).concat(found.map(f => f.row));
+    copyText[k] = lines.map(row => row.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+    html += `<h3><span>${title}: ${found.length ? found.length + ' row(s)' : '<span style="color:#dc2626">not found</span>'}</span>${found.length ? `<button data-copy="${k}">📋 Copy rows</button>` : ''}</h3>`;
+    if (found.length) html += '<table><tr><th>Row</th><th>SKU</th>' + (d.idCol >= 0 ? '<th>TikTok ID</th>' : '') + '</tr>' + found.slice(0, 50).map(f =>
+      `<tr${k === 2 ? ` data-go="${f.n}" style="cursor:pointer"` : ''}><td>${f.n}</td><td>${esc(f.sku)}</td>${d.idCol >= 0 ? `<td>${esc(f.id)}</td>` : ''}</tr>`).join('') + '</table>';
+  });
+  const box = $('check');
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+  box.onclick = e => {
+    const b = e.target.closest('button'), go = e.target.closest('[data-go]');
+    if (b && b.dataset.close) { box.classList.add('hidden'); SheetEditor.markVariants([]); }
+    else if (b && b.dataset.copy) { SheetEditor.copy(copyText[+b.dataset.copy]); b.textContent = '✔ Copied'; }
+    else if (go) SheetEditor.goTo(+go.dataset.go);
+  };
+}
+SheetEditor.onCell(showCheck);
+
+function setMode(auction) {
+  $('modeAuction').classList.toggle('on', auction); $('modeFlash').classList.toggle('on', !auction);
+  $('bidBox').classList.toggle('hidden', !auction);
+  SheetEditor.setAuction(auction);
+}
+$('modeFlash').onclick = () => setMode(false);
+$('modeAuction').onclick = () => setMode(true);
+
 async function onPick(n, file) {
+  pvMarks.forEach(key => { if (key.startsWith(n + ':')) pvMarks.delete(key); });
+  $('check').classList.add('hidden');
   $('msgs').innerHTML = '';
   $('n' + n).textContent = '';
   if (file && !/\.(xlsx|xls|csv)$/i.test(file.name)) {
@@ -940,6 +1967,8 @@ async function onPick(n, file) {
   }
   renderPreview(n);
   check();
+  // show the generated sheet as soon as both inputs are ready
+  if (file1 && file2 && wb1c && wb2c && $('sel1').value && $('sel2a').value && $('sel2b').value) await run();
 }
 $('f1').onchange = e => { file1 = e.target.files[0] || null; onPick(1, file1); };
 $('f2').onchange = e => { file2 = e.target.files[0] || null; onPick(2, file2); };
@@ -950,12 +1979,14 @@ $('prefill').onchange = () => { if (file1 && file2 && !$('out').classList.contai
 $('incShopPrice').onchange = () => { if (file1 && file2 && !$('out').classList.contains('hidden')) run(); };
 $('incDealPrice').onchange = () => { if (file1 && file2 && !$('out').classList.contains('hidden')) run(); };
 $('incRemarks').onchange = () => { if (file1 && file2 && !$('out').classList.contains('hidden')) run(); };
+$('stripSize').onchange = $('incRemarks').onchange;
 document.querySelectorAll('input[name="mapMode"]').forEach(r => r.onchange = () => { if (file1 && file2 && !$('out').classList.contains('hidden')) run(); });
 
 function check() { $('go').disabled = !(file1 && file2); }
 $('go').onclick = run;
 
 async function run() {
+  if (SheetEditor.hasEdits() && !confirm('Generating again will discard your edits and highlight progress. Continue?')) return;
   $('msgs').innerHTML = '';
   $('unmatchedSection').innerHTML = '';
   $('go').disabled = true; $('go').textContent = 'Working…';
@@ -976,7 +2007,7 @@ async function run() {
     }
     if (!firstData) throw new Error('No data rows found in the TikTok sheet.');
 
-    const tiktokMap = new Map();
+    const pairs = [];
     let sciWarn = false;
     for (let r = firstData; r <= ws2.rowCount; r++) {
       const row = ws2.getRow(r);
@@ -984,10 +2015,11 @@ async function run() {
       const id = txt(row.getCell(hPid.col));
       if (!sku || !id) continue;
       if (/e\+/i.test(id)) sciWarn = true;
-      const base = baseSku(sku), st = stripLetter(base);
-      if (!tiktokMap.has(base)) tiktokMap.set(base, id);
-      if (!tiktokMap.has(st)) tiktokMap.set(st, id);
+      pairs.push([sku, id]);
     }
+    const index = SkuMatch.build(pairs);
+    const ignoreSize = $('stripSize').checked;
+    const findId = sku => SkuMatch.lookup(index, sku, ignoreSize);
     if (sciWarn) msg('warn', '⚠ Some TikTok Product IDs are stored as numbers and lost digits. Format that column as Text in Excel and re-upload.');
 
     const noHdr = $('noHdr1').checked;
@@ -998,38 +2030,47 @@ async function run() {
     const targetInput = $('targetColInput').value.trim();
     let customColTarget = 0;
     if (targetInput) {
-      if (/^[a-zA-Z]+$/.test(targetInput)) {
-        customColTarget = colToIndex(targetInput);
-      } else {
-        const found = findHeader(ws1, targetInput, hdr);
-        if (found) customColTarget = found.col;
-      }
+      const found = findHeader(ws1, targetInput, hdr || 1);
+      if (found) customColTarget = found.col;
+      else if (/^[a-zA-Z]{1,2}$/.test(targetInput)) customColTarget = colToIndex(targetInput);
+      else msg('warn', '⚠ Column “' + esc(targetInput) + '” was not found, so the new column was placed at the end.');
     }
 
     const hSell = noHdr ? null : findHeader(ws1, 'Sell Price');
     const hDeal = noHdr ? null : findHeader(ws1, 'Group Deal');
-    const originalLast = noHdr ? ws1.columnCount : lastFilledCol(ws1.getRow(hdr));
-    
-    let tCol, emptyCol;
-    if (customColTarget > 0 && !noHdr) {
-      tCol = customColTarget;
-      emptyCol = customColTarget + 1;
+    const originalLast = noHdr ? ws1.columnCount : Math.max(lastFilledCol(ws1.getRow(hdr)), h1.col);
+
+    const inserted = !noHdr && customColTarget > 0 && customColTarget <= originalLast;
+    const tCol = inserted ? customColTarget : originalLast + 1;
+    const emptyCol = tCol + 1;
+    // where an ORIGINAL column ends up after the two new columns are inserted
+    const moved = c => inserted && c >= tCol ? c + 2 : c;
+    if (inserted) {
+      const widthsBefore = [];
+      for (let c = 1; c <= ws1.columnCount; c++) widthsBefore[c] = ws1.getColumn(c).width;
+      const lastCol = ws1.columnCount;
+      // formulas must point at the moved columns
+      const formulas = [];
+      ws1.eachRow(row => row.eachCell(cell => { if (cell.formula) formulas.push([cell, cell.formula, cell.result]); }));
+      formulas.forEach(([cell, f, result]) => {
+        cell.value = { formula: SheetEditor.shiftFormula(SheetEditor.shiftFormula(f, 'c', tCol, 1), 'c', tCol, 1), result };
+      });
       for (let r = 1; r <= ws1.rowCount; r++) {
         const row = ws1.getRow(r);
-        for (let c = originalLast; c >= tCol; c--) {
+        for (let c = lastCol; c >= tCol; c--) {
           const srcCell = row.getCell(c);
+          if (srcCell.isMerged) continue;
           const destCell = row.getCell(c + 2);
           destCell.value = srcCell.value;
           destCell.style = Object.assign({}, srcCell.style);
           srcCell.value = null;
         }
       }
-    } else {
-      tCol = originalLast + 1;
-      emptyCol = originalLast + 2;
+      for (let c = lastCol; c >= tCol; c--) ws1.getColumn(c + 2).width = widthsBefore[c];
+      ws1.getImages().forEach(im => [im.range.tl, im.range.br].forEach(p => { if (p && p.nativeCol >= tCol - 1) p.nativeCol += 2; }));
     }
 
-    const lastBeforeNew = Math.max(originalLast, emptyCol);
+    const lastBeforeNew = inserted ? originalLast + 2 : emptyCol;
     const newCols = [];
     const widths = [];
     const colTypes = [];
@@ -1118,126 +2159,61 @@ async function run() {
       }
     }
 
-    const preview = [];
-    const unmatchedList = [];
-    let matched = 0, prefilled = 0;
+    const conflicts = new Set();
+    const conflictList = [];
+    const skuCol = moved(h1.col);
 
     for (let r = hdr + 1; r <= ws1.rowCount; r++) {
       const row = ws1.getRow(r);
-      const actualSkuCell = row.getCell(h1.col + (customColTarget > 0 && h1.col >= tCol ? 2 : 0));
-      const skuVal = txt(actualSkuCell);
+      const skuCell = row.getCell(skuCol);
+      const skuVal = txt(skuCell);
       if (!skuVal) continue;
 
-      const foundId = resolve(tiktokMap, skuVal);
-      let outputVal = '';
-      if (mode === 'status') {
-        outputVal = foundId ? 'Product already added' : 'need to add';
-      } else {
-        outputVal = foundId || '';
-      }
+      const res = findId(skuVal);
+      if (res.conflict) { conflicts.add(r); conflictList.push(`Row ${r}: ${skuVal} → ${res.conflict.join(' or ')}`); }
 
       const tc = row.getCell(tCol);
-      tc.style = Object.assign({}, actualSkuCell.style);
-      tc.numFmt = '@'; 
-      tc.value = outputVal;
+      tc.style = Object.assign({}, skuCell.style);
+      tc.numFmt = '@';
+      tc.value = mode === 'status'
+        ? (res.id ? 'Product already added' : res.conflict ? 'check manually' : 'need to add')
+        : res.id;
       tc.alignment = { horizontal: 'center', vertical: 'bottom' };
 
       const ec = row.getCell(emptyCol);
-      ec.style = Object.assign({}, actualSkuCell.style);
+      ec.style = Object.assign({}, skuCell.style);
       ec.value = '';
 
-      if (foundId) {
-        matched++;
-      } else {
-        unmatchedList.push(`Row ${r}: ${skuVal}`);
+      if (noHdr) continue;
+      const priceCell = (target, source) => {
+        const c = row.getCell(target);
+        c.style = Object.assign({}, c.style);
+        c.numFmt = '#,##0.00';
+        c.alignment = { horizontal: 'right', vertical: 'bottom' };
+        c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formulae: [0], allowBlank: true, showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
+        if (prefill && source) {
+          const v = num(row.getCell(moved(source.col)));
+          if (v != null) c.value = v;
+        }
+      };
+      // existing Shop/Deal/Remarks columns were located after the shift, new ones are appended at the end
+      if ($('incShopPrice').checked && colShopIdx) priceCell(colShopIdx, hSell);
+      if ($('incDealPrice').checked && colDealIdx) priceCell(colDealIdx, hDeal);
+      if ($('incRemarks').checked && colRemarkIdx) {
+        const c = row.getCell(colRemarkIdx);
+        c.style = Object.assign({}, c.style, { numFmt: '@', alignment: { vertical: 'bottom', wrapText: true } });
       }
-
-      let sv = null, dv = null;
-
-      if (!noHdr) {
-        // Handle Shop Price column logic
-        if ($('incShopPrice').checked && colShopIdx) {
-          const c = row.getCell(colShopIdx + (customColTarget > 0 && colShopIdx >= tCol ? 2 : 0));
-          c.numFmt = '#,##0.00';
-          c.alignment = { horizontal: 'right', vertical: 'bottom' };
-          c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formula1: 0, allowBlank: true, showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
-          if (prefill && hSell) {
-            sv = num(row.getCell(hSell.col + (customColTarget > 0 && hSell.col >= tCol ? 2 : 0)));
-            if (sv != null) c.value = sv;
-          }
-        }
-
-        // Handle Deal Price / Flash Price column logic
-        if ($('incDealPrice').checked && colDealIdx) {
-          const c = row.getCell(colDealIdx + (customColTarget > 0 && colDealIdx >= tCol ? 2 : 0));
-          c.numFmt = '#,##0.00';
-          c.alignment = { horizontal: 'right', vertical: 'bottom' };
-          c.dataValidation = { type: 'decimal', operator: 'greaterThanOrEqual', formula1: 0, allowBlank: true, showErrorMessage: true, errorTitle: 'Numbers only', error: 'Please enter a number.' };
-          if (prefill && hDeal) {
-            dv = num(row.getCell(hDeal.col + (customColTarget > 0 && hDeal.col >= tCol ? 2 : 0)));
-            if (dv != null) c.value = dv;
-          }
-        }
-
-        // Handle Remarks column logic
-        if ($('incRemarks').checked && colRemarkIdx) {
-          const c = row.getCell(colRemarkIdx + (customColTarget > 0 && colRemarkIdx >= tCol ? 2 : 0));
-          c.alignment = { vertical: 'bottom', wrapText: true };
-          c.numFmt = '@';
-        }
-
-        if (prefill && (sv != null || dv != null)) prefilled++;
-      }
-
-      preview.push({ seq: txt(row.getCell(1)), pid: skuVal, id: foundId, sv, dv });
     }
 
     outBuf = await wb1.xlsx.writeBuffer();
     outName = file1.name.replace(/\.(xlsx|xls|csv)$/i, '') + '_final.xlsx';
 
-    const unmatched = preview.filter(r => !r.id);
-    $('metrics').innerHTML = `
-      <div class="metric"><b>${preview.length}</b><span>Products</span></div>
-      <div class="metric"><b style="color:var(--ok)">${matched}</b><span>TikTok IDs found</span></div>
-      <div class="metric"><b style="color:var(--bad)">${unmatched.length}</b><span>Not found</span></div>
-      ${prefill ? `<div class="metric"><b>${prefilled}</b><span>Rows pre-filled</span></div>` : ''}`;
+    if (conflictList.length) msg('warn', `⚠ ${conflictList.length} SKU(s) have more than one TikTok ID, so they were left blank (orange cells):<br>` +
+      conflictList.slice(0, 10).map(esc).join('<br>') + (conflictList.length > 10 ? '<br>…' : ''));
 
-    if (unmatchedList.length > 0) {
-      $('unmatchedSection').innerHTML = `
-        <div class="unmatched-box">
-          <b style="color:var(--bad); font-size:13px">⚠ Unmatched SKUs &amp; Row Numbers (Ready to copy):</b>
-          <textarea readonly>${unmatchedList.join('\n')}</textarea>
-        </div>`;
-    }
-
-    const imgCells = new Set();
-    try {
-      ws1.getImages().forEach(im => {
-        const tl = im.range.tl;
-        imgCells.add((Math.floor(tl.nativeRow) + 1) + ':' + (Math.floor(tl.nativeCol) + 1));
-      });
-    } catch (e) {}
-    let head = '';
-    for (let c = 1; c <= finalLast; c++) {
-      let headTitle = noHdr ? (c === tCol ? (mode === 'status' ? 'TikTok Status' : 'TikTok Product ID') : (c === emptyCol ? '' : colName(c))) : txt(ws1.getRow(hdr).getCell(c));
-      head += `<th>${esc(headTitle)}</th>`;
-    }
-    let body = '';
-    for (let r = hdr + 1; r <= ws1.rowCount; r++) {
-      const row = ws1.getRow(r);
-      const skuCheckCell = row.getCell(h1.col + (customColTarget > 0 && h1.col >= tCol ? 2 : 0));
-      if (!txt(skuCheckCell)) continue;
-      let tds = '';
-      for (let c = 1; c <= finalLast; c++) {
-        const t = txt(row.getCell(c));
-        const isImg = imgCells.has(r + ':' + c);
-        tds += `<td>${isImg ? '🖼 image kept' : esc(t)}</td>`;
-      }
-      body += `<tr>${tds}</tr>`;
-    }
-    $('t1').innerHTML = `<tr>${head}</tr>${body}`;
-    $('hint').textContent = 'Done. Download the final file below.';
     $('out').classList.remove('hidden');
+    SheetEditor.load(ws1, { hdr, skuCol, idCol: tCol, mode, conflicts }, findId);
+    $('hint').textContent = 'Done. Check and edit the sheet below, then download it.';
   } catch (err) {
     console.error(err);
     msg('err', '❌ ' + esc(err.message || err));
@@ -1246,11 +2222,14 @@ async function run() {
   }
 }
 
-$('mdl').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([outBuf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-  a.download = outName; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+$('mdl').onclick = async () => {
+  try {
+    const buf = await SheetEditor.toBuffer(outBuf, $('keepTicks').checked, $('addSummary').checked);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = outName; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (err) { console.error(err); msg('err', '❌ Could not build the file: ' + esc(err.message || err)); }
 };
 })();
 </script>
